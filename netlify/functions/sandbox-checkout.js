@@ -9,6 +9,20 @@ exports.handler=async(event)=>{
  if(body.action==="simulate"){
    return json(200,{ok:true,mode:"simulation",product:"Vave Content Repurposer",amount_cents:1999,currency:"USD",affiliate_commission_cents:1199,message:"Simulated order only. No money was charged, no order was stored, and no file was released."});
  }
+ if(body.action==="database"){
+  const url=process.env.SUPABASE_URL, key=process.env.SUPABASE_SECRET_KEY;
+  if(url!=="https://xxtltssqvjssollekzxq.supabase.co"||!key||!key.startsWith("sb_secret_"))return json(503,{ok:false,message:"Database test credentials unavailable or invalid."});
+  try{
+   const response=await fetch(url+"/rest/v1/products?select=price_cents,status&slug=eq.content-repurposer&limit=1",{
+    headers:{apikey:key,Accept:"application/json"},
+    redirect:"error",signal:AbortSignal.timeout(10000)
+   });
+   if(!response.ok)return json(502,{ok:false,message:"Database connection failed. Verify the Supabase preview settings."});
+   const rows=await response.json();
+   if(!Array.isArray(rows)||rows.length!==1||rows[0].price_cents!==1999||rows[0].status!=="draft")return json(409,{ok:false,message:"Database reached, but the draft product record did not match the test."});
+   return json(200,{ok:true,mode:"database",message:"Supabase authenticated. Draft product verified at $19.99. No payment, order or download created."});
+  }catch{return json(502,{ok:false,message:"Database test connection unavailable."});}
+ }
  if(body.action!=="check")return json(400,{ok:false,message:"Unknown test action."});
  const id=process.env.PAYPAL_CLIENT_ID, secret=process.env.PAYPAL_CLIENT_SECRET;
  if(!id||!secret||id==="disabled"||secret==="disabled")return json(503,{ok:false,message:"Sandbox credentials unavailable in this deploy."});
