@@ -7,7 +7,12 @@ for(const button of buttons)button.addEventListener("click",async()=>{
  try{
  const response=await fetch("/.netlify/functions/sandbox-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:button.dataset.action})});
  const data=await response.json();
- result.textContent=data.message||"Unexpected response.";
+ const message=data.message||"Unexpected response.";
+ result.textContent=(!response.ok?"Test unavailable: ":"")+message;
+ if(response.ok&&data.mode==="simulation"){
+   const usd=cents=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(cents/100);
+   result.textContent+="\nTest order: "+usd(data.amount_cents)+"\nSimulated affiliate commission: "+usd(data.affiliate_commission_cents)+"\nNo real payment.";
+ }
  }catch{result.textContent="Test endpoint unavailable. Check the preview deployment.";}
  finally{buttons.forEach(b=>b.disabled=false);}
 });
