@@ -1,0 +1,3 @@
+[build]
+  publish = "storefront"
+  functions = "netlify/functions"
