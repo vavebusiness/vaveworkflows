@@ -1,9 +1,9 @@
 /* Vave storefront analytics: optional, first-party consent choice; no ads or contact-form measurement. */
 (function(){
 'use strict';
-const ID='G-6Q4N06CBYW', HOST='vaveworkflows.netlify.app', KEY='vave-analytics-consent-v1';
+const ID='G-6Q4N06CBYW', CONTAINER='GTM-PPL2TJVJ', HOST='vaveworkflows.netlify.app', KEY='vave-analytics-consent-v1';
 const ttl=180*24*60*60*1000;
-const trackedPage=location.hostname===HOST && location.protocol==='https:' && ['/', '/index.html','/affiliates.html'].includes(location.pathname) && !location.search;
+const trackedPage=location.hostname===HOST && location.protocol==='https:' && ['/', '/index.html','/affiliates.html'].includes(location.pathname) && (!location.search || /^\?gtm_debug=\d{1,20}$/.test(location.search));
 const blocked=navigator.globalPrivacyControl===true || navigator.doNotTrack==='1';
 const products=new Set(['Vave Content Repurposer','Vave Carousel and Reel Kit','Vave Viral Hook Lab','Vave AI UGC Ad Studio','Vave AI Lead Magnet Builder','Vave AI YouTube Studio','Vave AI Lead Reply & Follow-up Assistant']);
 let loaded=false, choice=null;
@@ -18,11 +18,11 @@ function start(){
  window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
  window.gtag('js',new Date());
  let ref='';try{if(document.referrer)ref=new URL(document.referrer).origin+'/';}catch(e){}
- window.gtag('config',ID,{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:true,page_location:location.origin+location.pathname,page_referrer:ref,cookie_domain:location.hostname,cookie_flags:'SameSite=Lax;Secure'});
- const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+ID;tag.referrerPolicy='no-referrer';document.head.appendChild(tag);
+ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js',vave_page_location:location.origin+location.pathname,vave_page_referrer:ref});
+ const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtm.js?id='+CONTAINER;tag.referrerPolicy='no-referrer';document.head.appendChild(tag);
 }
 window.vaveTrackProduct=function(name){
- if(loaded&&choice==='yes'&&!blocked&&products.has(name))window.gtag('event','view_item',{items:[{item_name:name}],page_location:location.origin+location.pathname});
+ if(loaded&&choice==='yes'&&!blocked&&products.has(name)){window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:'view_item',ecommerce:{items:[{item_name:name}]},vave_page_location:location.origin+location.pathname});}
 };
 function clearCookies(){
  document.cookie.split(';').forEach(function(c){const n=c.trim().split('=')[0];if(n==='_ga'||n.startsWith('_ga_')){document.cookie=n+'=; Max-Age=0; path=/; Secure; SameSite=Lax';document.cookie=n+'=; Max-Age=0; path=/; domain='+location.hostname+'; Secure; SameSite=Lax';}});
@@ -31,7 +31,7 @@ function save(value){
  const wasLoaded=loaded;
  choice=value;try{localStorage.setItem(KEY,JSON.stringify({choice:value,at:Date.now()}));}catch(e){}
  panel.hidden=true;
- if(value==='yes'){start();}else{window['ga-disable-'+ID]=true;clearCookies();if(wasLoaded)location.reload();}
+ if(value==='yes'){start();}else{window['ga-disable-'+ID]=true;if(wasLoaded&&window.gtag)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});clearCookies();if(wasLoaded)location.reload();}
  settings.focus();
 }
 const footer=document.querySelector('footer');if(!footer)return;
