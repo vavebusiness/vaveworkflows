@@ -212,7 +212,8 @@ const products=[
     "desc": "Prepare a seven-slide carousel and matching reel script from your approved source facts.",
     "outputs": "7 slide copy and visual directions, 30–45 second reel script, 3 alternative hooks, 2 captions and review checklist.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply topic, source facts, audience, offer and CTA.",
-    "limits": "No rendered images or video, scheduling or publishing. Human review required."
+    "limits": "No rendered images or video, scheduling or publishing. Human review required.",
+    "price": "$14.99"
   },
   {
     "name": "Vave Viral Hook Lab",
@@ -220,7 +221,8 @@ const products=[
     "desc": "Develop original opening hooks and short scripts from a topic, audience and goal.",
     "outputs": "30 hooks in 5 groups, top 5 picks, 3 short scripts, A/B test plan and review checklist.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply topic, audience and goal.",
-    "limits": "No trend feed or guaranteed virality. Review factual claims before use."
+    "limits": "No trend feed or guaranteed virality. Review factual claims before use.",
+    "price": "$9.99"
   },
   {
     "name": "Vave AI UGC Ad Studio",
@@ -228,7 +230,8 @@ const products=[
     "desc": "Draft UGC-style ad concepts and shot directions using supplied product facts.",
     "outputs": "5 concepts with 3 hooks each, spoken scripts, shot directions, 3 captions, test plan and review checklist.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply verified product facts, audience and channel.",
-    "limits": "No filmed ads, fake testimonials, automatic publishing or promised results. Verify product facts and physical layout before filming."
+    "limits": "No filmed ads, fake testimonials, automatic publishing or promised results. Verify product facts and physical layout before filming.",
+    "price": "$34.99"
   },
   {
     "name": "Vave AI Lead Magnet Builder",
@@ -236,7 +239,8 @@ const products=[
     "desc": "Draft a useful guide, worksheet and opt-in assets from verified source material.",
     "outputs": "6 guide sections, worksheet, checklist, glossary, FAQs, opt-in copy, 3 email drafts and designer handoff.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply topic, audience and verified source facts.",
-    "limits": "No finished PDF, hosted signup page or email sending. Marketing follow-ups require appropriate permission."
+    "limits": "No finished PDF, hosted signup page or email sending. Marketing follow-ups require appropriate permission.",
+    "price": "$29.99"
   },
   {
     "name": "Vave AI YouTube Studio",
@@ -244,7 +248,8 @@ const products=[
     "desc": "Create a written publishing and promotion kit from a video transcript.",
     "outputs": "12 titles, 5 thumbnail copy ideas, description, chapter suggestions, 10 tags, pinned comment, 3 community posts and 5 teasers.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply video transcript, audience and offer. Include verified timestamps if available.",
-    "limits": "No video editing, uploading or invented timestamps. Human review required."
+    "limits": "No video editing, uploading or invented timestamps. Human review required.",
+    "price": "$24.99"
   },
   {
     "name": "Vave AI Lead Reply & Follow-up Assistant",
@@ -252,13 +257,14 @@ const products=[
     "desc": "Prepare human-reviewed replies to inbound inquiries using verified business facts.",
     "outputs": "Lead summary, priority, initial reply draft, permission-aware follow-up draft, proposed CRM notes and human review checklist.",
     "requirements": "Own Make account and supported Gemini connection; service costs are separate. Supply inbound inquiry, approved business facts and follow-up permission.",
-    "limits": "Draft only. No messages sent, CRM updates or contact-list changes. Respect opt-outs and review all outputs."
+    "limits": "Draft only. No messages sent, CRM updates or contact-list changes. Respect opt-outs and review all outputs.",
+    "price": "$39.99"
   }
 ];
 const grid=document.querySelector('#products-grid');
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function render(filter='all'){grid.innerHTML=products.filter(p=>filter==='all'||(filter==='featured'?p.featured:!p.featured)).map(p=>{const n=products.indexOf(p);return `<article class="product"><div class="mini-cover"><span>VAVE / ${esc(p.category.toUpperCase())}</span><h3>${esc(p.name.replace(/^Vave /,''))}</h3></div><div class="product-content"><div class="tag">${p.featured?'FEATURED / LAUNCH COLLECTION':'LAUNCH COLLECTION'}</div><p>${esc(p.desc)}</p><div class="price-line"><span class="price">${p.price||'—'}</span><span class="status ${p.featured?'':'muted-status'}">${'Prelaunch'}</span></div><button onclick="showProduct(${n})">Explore details ↗</button></div></article>`}).join('');}
-window.showProduct=function(i){const p=products[i];document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;document.querySelector('#modalStatus').textContent=p.featured?'Planned one-time price: $19.99. Checkout is disabled.':'Price pending approval. Checkout is disabled.';document.querySelector('#modal').classList.add('open');document.body.style.overflow='hidden';};
+window.showProduct=function(i){const p=products[i];document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;document.querySelector('#modalStatus').textContent='Planned one-time price: '+p.price+'. Checkout is disabled.';document.querySelector('#modal').classList.add('open');document.body.style.overflow='hidden';};
 function closeModal(){document.querySelector('#modal').classList.remove('open');document.body.style.overflow='';}document.querySelector('#closeModal').onclick=closeModal;document.querySelector('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render(btn.dataset.filter)}));render();
 </script>
 <script src="motion.js" defer></script>
