@@ -83,7 +83,7 @@ footer a{color:#cbb8f6}
 <section class="card support-card" id="support-card" aria-labelledby="support-heading">
 <div class="email-label" id="support-heading">Product &amp; customer support</div>
 <div class="address">vaveworkflowsupport@gmail.com</div>
-<p class="note">For purchase and download questions, Make blueprint imports, setup instructions, and troubleshooting. Please include your product name and the issue you're seeing.</p>
+<p class="note">For purchase and download questions, Make blueprint imports, setup instructions, and troubleshooting. Please include your product name, affected setup step and a redacted error message. Never include API keys, passwords, payment card details or customer records.</p>
 <div class="buttons">
 <a class="button primary" id="supportGmailLink" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=vaveworkflowsupport%40gmail.com" target="_blank" rel="noopener noreferrer">Email support ↗</a>
 <button class="button secondary" type="button" data-copy-address="vaveworkflowsupport@gmail.com" data-status="support-status">Copy support email</button>
@@ -115,7 +115,7 @@ const generalSubject=subjects[topic]||subjects.general;
 const generalBody=topic==='affiliate'?
 'Hello Vave Workflows,\n\nI would like to apply for the affiliate program.\n\nMy channel or website:\nMy audience and country:\nContent I create:\nWhy the products fit:\n\nThank you.':'';
 const supportSubject=subjects.support;
-const supportBody='Hello Vave Workflow Support,\n\nProduct name:\nOrder reference (if applicable):\nWhat I need help with:\n\nThank you.';
+const supportBody='Hello Vave Workflow Support,\n\nProduct name and package version:\nOrder reference (if applicable):\nAffected setup step:\nRedacted error message or issue:\nDid the packaged fictional example work?\nWhat I already tried:\n\nPlease do not include API keys, passwords, payment card details or customer records.\n\nThank you.';
 function gmailUrl(email,subject,body){
  return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(email)+'&su='+encodeURIComponent(subject)+(body?'&body='+encodeURIComponent(body):'');
 }
