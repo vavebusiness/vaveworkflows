@@ -12,15 +12,16 @@ exports.handler=async(event)=>{
  if(body.action==="database"){
   const url=process.env.SUPABASE_URL, key=process.env.SUPABASE_SECRET_KEY;
   if(url!=="https://xxtltssqvjssollekzxq.supabase.co"||!key||!key.startsWith("sb_secret_"))return json(503,{ok:false,message:"Database test credentials unavailable or invalid."});
+  const expected={"viral-hook-lab":999,"carousel-reel-kit":1499,"content-repurposer":1999,"ai-youtube-studio":2499,"ai-lead-magnet-builder":2999,"ai-ugc-ad-studio":3499,"ai-lead-reply-assistant":3999};
   try{
-   const response=await fetch(url+"/rest/v1/products?select=price_cents,status&slug=eq.content-repurposer&limit=1",{
-    headers:{apikey:key,Accept:"application/json"},
-    redirect:"error",signal:AbortSignal.timeout(10000)
+   const response=await fetch(url+"/rest/v1/products?select=slug,price_cents,currency,status&order=price_cents.asc&limit=100",{
+    headers:{apikey:key,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)
    });
    if(!response.ok)return json(502,{ok:false,message:"Database connection failed. Verify the Supabase preview settings."});
    const rows=await response.json();
-   if(!Array.isArray(rows)||rows.length!==1||rows[0].price_cents!==1999||rows[0].status!=="draft")return json(409,{ok:false,message:"Database reached, but the draft product record did not match the test."});
-   return json(200,{ok:true,mode:"database",message:"Supabase authenticated. Draft product verified at $19.99. No payment, order or download created."});
+   const matches=Array.isArray(rows)&&rows.length===7&&new Set(rows.map(row=>row.slug)).size===7&&rows.every(row=>Object.hasOwn(expected,row.slug)&&row.price_cents===expected[row.slug]&&row.status==="draft"&&row.currency==="USD");
+   if(!matches)return json(409,{ok:false,message:"Database reached, but the seven draft catalog records did not match the test."});
+   return json(200,{ok:true,mode:"database",message:"Supabase authenticated. All seven draft products, USD prices and statuses verified. No payment, order or download created.",verified_products:7});
   }catch{return json(502,{ok:false,message:"Database test connection unavailable."});}
  }
  // Only the fixed, harmless QA archive may be signed. No user-selected file paths.
