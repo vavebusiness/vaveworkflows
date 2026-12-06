@@ -4,8 +4,10 @@ const json=(status,body)=>({statusCode:status,headers,body:JSON.stringify(body)}
 exports.handler=async(event)=>{
  if(event.httpMethod!=="POST")return json(405,{ok:false,message:"POST required."});
  if(process.env.PAYPAL_ENV!=="sandbox")return json(403,{ok:false,message:"Checkout tests disabled for this deploy."});
+ if(typeof event.body!=="string"||event.body.length>2048)return json(400,{ok:false,message:"Invalid request."});
  let body;
- try{body=JSON.parse(event.body||"{}");}catch{return json(400,{ok:false,message:"Invalid request."});}
+ try{body=JSON.parse(event.body);}catch{return json(400,{ok:false,message:"Invalid request."});}
+ if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.action!=="string"||Object.keys(body).some(k=>k!=="action"))return json(400,{ok:false,message:"Invalid request."});
  if(body.action==="simulate"){
    return json(200,{ok:true,mode:"simulation",product:"Vave Content Repurposer",amount_cents:1999,currency:"USD",affiliate_commission_cents:1199,message:"Simulated order only. No money was charged, no order was stored, and no file was released."});
  }
