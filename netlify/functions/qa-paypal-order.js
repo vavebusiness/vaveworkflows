@@ -10,16 +10,21 @@ const validId=x=>typeof x==="string"&&/^[A-Z0-9]{8,36}$/.test(x);
 const sign=(id,expires,key)=>crypto.createHmac("sha256",key).update(id+":"+expires+":vave-fictional-sample").digest("hex");
 const sameAmount=a=>a&&a.currency_code==="USD"&&a.value==="1.00";
 const sameUnit=u=>u&&u.reference_id==="VAVE-QA-SAMPLE"&&sameAmount(u.amount);
+function providerError(status,d){
+ const validCode=x=>typeof x==="string"&&/^[A-Z][A-Z0-9_]{2,95}$/.test(x);
+ const details=Array.isArray(d?.details)?[...new Set(d.details.map(x=>x?.issue).filter(validCode))].slice(0,4):[];
+ const name=validCode(d?.name)?d.name:"UNCLASSIFIED";
+ const debug=typeof d?.debug_id==="string"&&/^[a-fA-F0-9]{8,40}$/.test(d.debug_id)?d.debug_id:null;
+ const err=new Error("Sandbox provider HTTP "+status+" ("+name+"). Detail: "+(details.length?details.join(", "):"not supplied")+(debug?". Debug ID: "+debug:"")+".");
+ err.qaProvider=true;err.issue=details[0]||name;return err;
+}
 async function paypal(path,token,method="GET",body,requestId){
  const h={Authorization:"Bearer "+token,Accept:"application/json"};
  if(method==="POST"){h["Content-Type"]="application/json";h.Prefer="return=representation";h["PayPal-Request-Id"]=requestId;}
  const r=await fetch(base+path,{method,headers:h,...(body!==undefined?{body:JSON.stringify(body)}:{}),redirect:"error",signal:AbortSignal.timeout(12000)});
  if(!r.ok){
   let d={};try{d=await r.json();}catch{}
-  const known=new Set(["ORDER_ALREADY_CAPTURED","ORDER_NOT_APPROVED","INSTRUMENT_DECLINED","PAYER_ACTION_REQUIRED","PAYEE_ACCOUNT_RESTRICTED","PAYEE_ACCOUNT_NOT_VERIFIED","PAYMENT_DENIED","TRANSACTION_REFUSED","CURRENCY_NOT_SUPPORTED","PERMISSION_DENIED","NOT_AUTHORIZED","RESOURCE_NOT_FOUND","INVALID_REQUEST","VALIDATION_ERROR","UNPROCESSABLE_ENTITY","INTERNAL_SERVER_ERROR","DUPLICATE_REQUEST_ID","PAYER_CANNOT_PAY","PAYEE_BLOCKED_TRANSACTION"]);
-  const issue=Array.isArray(d.details)?d.details.map(x=>x?.issue).find(x=>known.has(x)):null;
-  const err=new Error("Sandbox provider HTTP "+r.status+" ("+(issue|| (known.has(d.name)?d.name:"UNCLASSIFIED"))+").");
-  err.qaProvider=true;err.issue=issue||d.name;throw err;
+  throw providerError(r.status,d);
  }
  return r.json();
 }
