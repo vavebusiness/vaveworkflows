@@ -47,11 +47,21 @@ exports.handler=async event=>{
    const token=await auth();
    const d=await paypal("/v2/checkout/orders",token,"POST",{intent:"CAPTURE",purchase_units:[{reference_id:"VAVE-QA-SAMPLE",description:"Fictional Vave QA sample - no product",amount:{currency_code:"USD",value:"1.00"}}],payment_source:{paypal:{experience_context:{shipping_preference:"NO_SHIPPING",user_action:"PAY_NOW",return_url:preview+"/staging-payment-test.html",cancel_url:preview+"/staging-payment-test.html"}}}},crypto.randomUUID());
    if(!validId(d.id))throw Error("Unexpected order identifier.");
+   // Inspect the seller on this fictional order; never expose full account identifiers.
+   let sellerType="not_reported";
+   try{
+    const details=await paypal("/v2/checkout/orders/"+d.id,token);
+    if(details.id===d.id&&Array.isArray(details.purchase_units)&&details.purchase_units.length===1&&sameUnit(details.purchase_units[0])){
+     const email=details.purchase_units[0].payee?.email_address;
+     if(typeof email==="string"){const domain=email.toLowerCase().split("@").pop();sellerType=domain==="business.example.com"?"business sandbox":domain==="personal.example.com"?"personal sandbox":"other account domain";}
+    }
+   }catch{}
+
    const link=d.links?.find(l=>l.rel==="approve"||l.rel==="payer-action");
    const u=new URL(link?.href||"");
    if(u.origin!=="https://www.sandbox.paypal.com"||u.username||u.password||u.searchParams.get("token")!==d.id)throw Error("Unexpected sandbox approval destination.");
    const expires=Date.now()+30*60*1000;
-   return json(200,{ok:true,mode:"sandbox_created",id:d.id,expires,proof:sign(d.id,expires,key),approval_url:u.href,message:"Fictional $1 sandbox order created. No money charged."});
+   return json(200,{ok:true,mode:"sandbox_created",id:d.id,expires,proof:sign(d.id,expires,key),approval_url:u.href,message:"Fictional $1 sandbox order created. No money charged. PayPal-reported seller type: "+sellerType+"."});
   }
   if(b.action==="capture"&&Object.keys(b).every(k=>["action","id","expires","proof"].includes(k))){
    if(!validId(b.id)||!Number.isSafeInteger(b.expires)||b.expires<Date.now()||b.expires>Date.now()+30*60*1000||!eq(b.proof,sign(b.id,b.expires,key)))return json(403,{ok:false,message:"Invalid or expired test order proof."});
