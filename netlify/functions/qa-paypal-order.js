@@ -1,0 +1,68 @@
+"use strict";
+const crypto=require("node:crypto");
+const base="https://api-m.sandbox.paypal.com";
+const preview=process.env.DEPLOY_PRIME_URL||"";
+const headers={"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+const json=(statusCode,body)=>({statusCode,headers,body:JSON.stringify(body)});
+const eq=(a,b)=>typeof a==="string"&&typeof b==="string"&&crypto.timingSafeEqual(crypto.createHash("sha256").update(a).digest(),crypto.createHash("sha256").update(b).digest());
+const validId=x=>typeof x==="string"&&/^[A-Z0-9]{8,36}$/.test(x);
+const sign=(id,expires,key)=>crypto.createHmac("sha256",key).update(id+":"+expires+":vave-fictional-sample").digest("hex");
+const sameAmount=a=>a&&a.currency_code==="USD"&&a.value==="1.00";
+const sameUnit=u=>u&&u.reference_id==="VAVE-QA-SAMPLE"&&sameAmount(u.amount);
+async function paypal(path,token,method="GET",body,requestId){
+ const h={Authorization:"Bearer "+token,Accept:"application/json"};
+ if(method==="POST"){h["Content-Type"]="application/json";h.Prefer="return=representation";h["PayPal-Request-Id"]=requestId;}
+ const r=await fetch(base+path,{method,headers:h,...(body!==undefined?{body:JSON.stringify(body)}:{}),redirect:"error",signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error("Provider request did not succeed.");
+ return r.json();
+}
+async function auth(){
+ const id=process.env.PAYPAL_CLIENT_ID,secret=process.env.PAYPAL_CLIENT_SECRET;
+ if(!id||!secret||id==="disabled"||secret==="disabled")throw Error("Sandbox credentials unavailable.");
+ const r=await fetch(base+"/v1/oauth2/token",{method:"POST",headers:{Authorization:"Basic "+Buffer.from(id+":"+secret).toString("base64"),"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials",redirect:"error",signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw Error("Sandbox authentication failed.");
+ const d=await r.json();if(typeof d.access_token!=="string"||!d.access_token)throw Error("Sandbox authentication failed.");
+ return d.access_token;
+}
+function verifyCapture(d,id){
+ const u=Array.isArray(d.purchase_units)&&d.purchase_units.length===1?d.purchase_units[0]:null;
+ const c=u&&Array.isArray(u.payments?.captures)&&u.payments.captures.length===1?u.payments.captures[0]:null;
+ return d.id===id&&d.status==="COMPLETED"&&u.reference_id==="VAVE-QA-SAMPLE"&&c&&validId(c.id)&&c.status==="COMPLETED"&&sameAmount(c.amount)&&c.final_capture===true;
+}
+exports.handler=async event=>{
+ if(event.httpMethod!=="POST")return json(405,{ok:false,message:"POST required."});
+ if(process.env.PAYPAL_ENV!=="sandbox"||process.env.CONTEXT!=="deploy-preview"||!/^https:\/\/deploy-preview-[1-9][0-9]*--vaveworkflows\.netlify\.app$/.test(preview))return json(403,{ok:false,message:"Sandbox preview only."});
+ let origin;try{origin=new URL(event.rawUrl).origin;}catch{return json(403,{ok:false,message:"Invalid preview origin."});}
+ if(origin!==preview)return json(403,{ok:false,message:"Use the isolated deploy preview."});
+ const key=process.env.VAVE_QA_ACCESS_TOKEN;
+ if(typeof key!=="string"||key.length<32)return json(503,{ok:false,message:"Set a private QA access token in Netlify preview settings first."});
+ const supplied=Object.entries(event.headers||{}).find(([k])=>k.toLowerCase()==="x-vave-qa-token")?.[1];
+ if(!eq(supplied,key))return json(403,{ok:false,message:"Test access denied."});
+ if(typeof event.body!=="string"||event.body.length>2048)return json(400,{ok:false,message:"Invalid request."});
+ let b;try{b=JSON.parse(event.body);}catch{return json(400,{ok:false,message:"Invalid request."});}
+ if(!b||typeof b!=="object"||Array.isArray(b))return json(400,{ok:false,message:"Invalid request."});
+ try{
+  if(b.action==="create"&&Object.keys(b).every(k=>k==="action")){
+   const token=await auth();
+   const d=await paypal("/v2/checkout/orders",token,"POST",{intent:"CAPTURE",purchase_units:[{reference_id:"VAVE-QA-SAMPLE",description:"Fictional Vave QA sample - no product",amount:{currency_code:"USD",value:"1.00"}}],payment_source:{paypal:{experience_context:{shipping_preference:"NO_SHIPPING",user_action:"PAY_NOW",return_url:preview+"/staging-payment-test.html",cancel_url:preview+"/staging-payment-test.html"}}}},crypto.randomUUID());
+   if(!validId(d.id))throw Error("Unexpected order identifier.");
+   const link=d.links?.find(l=>l.rel==="approve"||l.rel==="payer-action");
+   const u=new URL(link?.href||"");
+   if(u.origin!=="https://www.sandbox.paypal.com"||u.username||u.password||u.searchParams.get("token")!==d.id)throw Error("Unexpected sandbox approval destination.");
+   const expires=Date.now()+30*60*1000;
+   return json(200,{ok:true,mode:"sandbox_created",id:d.id,expires,proof:sign(d.id,expires,key),approval_url:u.href,message:"Fictional $1 sandbox order created. No money charged."});
+  }
+  if(b.action==="capture"&&Object.keys(b).every(k=>["action","id","expires","proof"].includes(k))){
+   if(!validId(b.id)||!Number.isSafeInteger(b.expires)||b.expires<Date.now()||b.expires>Date.now()+30*60*1000||!eq(b.proof,sign(b.id,b.expires,key)))return json(403,{ok:false,message:"Invalid or expired test order proof."});
+   const token=await auth();
+   const order=await paypal("/v2/checkout/orders/"+b.id,token);
+   if(order.id!==b.id||order.intent!=="CAPTURE"||!Array.isArray(order.purchase_units)||order.purchase_units.length!==1||!sameUnit(order.purchase_units[0]))return json(409,{ok:false,message:"Order does not match the fictional sample."});
+   if(order.status==="COMPLETED"&&verifyCapture(order,b.id))return json(200,{ok:true,mode:"sandbox_captured",message:"Existing $1 sandbox capture verified. No customer order or download created."});
+   if(order.status!=="APPROVED")return json(409,{ok:false,message:"Approve the sandbox order using the fictional buyer first."});
+   const d=await paypal("/v2/checkout/orders/"+b.id+"/capture",token,"POST",{},"vaveqa-"+b.id);
+   if(!verifyCapture(d,b.id))return json(409,{ok:false,message:"Capture did not meet the completed USD 1.00 sample checks."});
+   return json(200,{ok:true,mode:"sandbox_captured",message:"$1.00 sandbox capture verified. No real money, customer order or product download involved."});
+  }
+  return json(400,{ok:false,message:"Unknown test action."});
+ }catch{return json(502,{ok:false,message:"Sandbox provider test unavailable or returned unexpected data."});}
+};
