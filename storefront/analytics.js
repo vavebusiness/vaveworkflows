@@ -1,7 +1,7 @@
 /* Vave storefront analytics: optional, first-party consent choice; no ads or contact-form measurement. */
 (function(){
 'use strict';
-const ID='G-6Q4N06CBYW', HOST='vaveworkflows.netlify.app', KEY='vave-analytics-consent-v1';
+const ID='G-SKY2GFZDTG', HOST='vaveworkflows.netlify.app', KEY='vave-analytics-consent-v1';
 const ttl=180*24*60*60*1000;
 const trackedPage=location.hostname===HOST && location.protocol==='https:' && ['/', '/index.html','/affiliates.html'].includes(location.pathname) && !location.search && !location.hash;
 const blocked=navigator.globalPrivacyControl===true || navigator.doNotTrack==='1';
