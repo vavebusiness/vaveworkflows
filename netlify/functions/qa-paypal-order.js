@@ -1,7 +1,8 @@
 "use strict";
 const crypto=require("node:crypto");
 const base="https://api-m.sandbox.paypal.com";
-const preview=process.env.DEPLOY_PRIME_URL||"";
+// Netlify CONTEXT and DEPLOY_PRIME_URL are build-time only. Pin this QA branch to its exact preview host.
+const preview="https://deploy-preview-5--vaveworkflows.netlify.app";
 const headers={"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const json=(statusCode,body)=>({statusCode,headers,body:JSON.stringify(body)});
 const eq=(a,b)=>typeof a==="string"&&typeof b==="string"&&crypto.timingSafeEqual(crypto.createHash("sha256").update(a).digest(),crypto.createHash("sha256").update(b).digest());
@@ -31,7 +32,7 @@ function verifyCapture(d,id){
 }
 exports.handler=async event=>{
  if(event.httpMethod!=="POST")return json(405,{ok:false,message:"POST required."});
- if(process.env.PAYPAL_ENV!=="sandbox"||process.env.CONTEXT!=="deploy-preview"||!/^https:\/\/deploy-preview-[1-9][0-9]*--vaveworkflows\.netlify\.app$/.test(preview))return json(403,{ok:false,message:"Sandbox preview only."});
+ if(process.env.PAYPAL_ENV!=="sandbox"||(process.env.CONTEXT&&process.env.CONTEXT!=="deploy-preview"))return json(403,{ok:false,message:"Sandbox preview only."});
  let origin;try{origin=new URL(event.rawUrl).origin;}catch{return json(403,{ok:false,message:"Invalid preview origin."});}
  if(origin!==preview)return json(403,{ok:false,message:"Use the isolated deploy preview."});
  const key=process.env.VAVE_QA_ACCESS_TOKEN;
