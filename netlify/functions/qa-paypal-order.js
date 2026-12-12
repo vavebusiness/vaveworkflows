@@ -14,7 +14,13 @@ async function paypal(path,token,method="GET",body,requestId){
  const h={Authorization:"Bearer "+token,Accept:"application/json"};
  if(method==="POST"){h["Content-Type"]="application/json";h.Prefer="return=representation";h["PayPal-Request-Id"]=requestId;}
  const r=await fetch(base+path,{method,headers:h,...(body!==undefined?{body:JSON.stringify(body)}:{}),redirect:"error",signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error("Provider request did not succeed.");
+ if(!r.ok){
+  let d={};try{d=await r.json();}catch{}
+  const known=new Set(["ORDER_ALREADY_CAPTURED","ORDER_NOT_APPROVED","INSTRUMENT_DECLINED","PAYER_ACTION_REQUIRED","PAYEE_ACCOUNT_RESTRICTED","PAYEE_ACCOUNT_NOT_VERIFIED","PAYMENT_DENIED","TRANSACTION_REFUSED","CURRENCY_NOT_SUPPORTED","PERMISSION_DENIED","NOT_AUTHORIZED","RESOURCE_NOT_FOUND","INVALID_REQUEST","VALIDATION_ERROR","UNPROCESSABLE_ENTITY","INTERNAL_SERVER_ERROR","DUPLICATE_REQUEST_ID","PAYER_CANNOT_PAY","PAYEE_BLOCKED_TRANSACTION"]);
+  const issue=Array.isArray(d.details)?d.details.map(x=>x?.issue).find(x=>known.has(x)):null;
+  const err=new Error("Sandbox provider HTTP "+r.status+" ("+(issue|| (known.has(d.name)?d.name:"UNCLASSIFIED"))+").");
+  err.qaProvider=true;err.issue=issue||d.name;throw err;
+ }
  return r.json();
 }
 async function auth(){
@@ -28,7 +34,7 @@ async function auth(){
 function verifyCapture(d,id){
  const u=Array.isArray(d.purchase_units)&&d.purchase_units.length===1?d.purchase_units[0]:null;
  const c=u&&Array.isArray(u.payments?.captures)&&u.payments.captures.length===1?u.payments.captures[0]:null;
- return d.id===id&&d.status==="COMPLETED"&&u.reference_id==="VAVE-QA-SAMPLE"&&c&&validId(c.id)&&c.status==="COMPLETED"&&sameAmount(c.amount)&&c.final_capture===true;
+ return d.id===id&&d.status==="COMPLETED"&&u?.reference_id==="VAVE-QA-SAMPLE"&&c&&validId(c.id)&&c.status==="COMPLETED"&&sameAmount(c.amount)&&c.final_capture===true;
 }
 exports.handler=async event=>{
  if(event.httpMethod!=="POST")return json(405,{ok:false,message:"POST required."});
@@ -70,10 +76,16 @@ exports.handler=async event=>{
    if(order.id!==b.id||order.intent!=="CAPTURE"||!Array.isArray(order.purchase_units)||order.purchase_units.length!==1||!sameUnit(order.purchase_units[0]))return json(409,{ok:false,message:"Order does not match the fictional sample."});
    if(order.status==="COMPLETED"&&verifyCapture(order,b.id))return json(200,{ok:true,mode:"sandbox_captured",message:"Existing $1 sandbox capture verified. No customer order or download created."});
    if(order.status!=="APPROVED")return json(409,{ok:false,message:"Approve the sandbox order using the fictional buyer first."});
-   const d=await paypal("/v2/checkout/orders/"+b.id+"/capture",token,"POST",{},"vaveqa-"+b.id);
+   let d;
+   try{d=await paypal("/v2/checkout/orders/"+b.id+"/capture",token,"POST",{},"vaveqa-"+b.id);}
+   catch(err){
+    // A failed response may have followed a successful capture. Read back the same order.
+    try{const latest=await paypal("/v2/checkout/orders/"+b.id,token);if(verifyCapture(latest,b.id))return json(200,{ok:true,mode:"sandbox_captured",message:"Existing $1 sandbox capture verified after provider response error. No real money or product delivery."});}catch{}
+    return json(502,{ok:false,message:err.qaProvider?"Capture: "+err.message+" No verified capture yet.": "Capture response unavailable; same order remains unverified."});
+   }
    if(!verifyCapture(d,b.id))return json(409,{ok:false,message:"Capture did not meet the completed USD 1.00 sample checks."});
    return json(200,{ok:true,mode:"sandbox_captured",message:"$1.00 sandbox capture verified. No real money, customer order or product download involved."});
   }
   return json(400,{ok:false,message:"Unknown test action."});
- }catch{return json(502,{ok:false,message:"Sandbox provider test unavailable or returned unexpected data."});}
+ }catch(err){return json(502,{ok:false,message:err?.qaProvider?err.message:"Sandbox provider test unavailable or returned unexpected data."});}
 };
