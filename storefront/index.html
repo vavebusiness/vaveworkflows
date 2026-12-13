@@ -179,7 +179,7 @@ footer{border-color:#302b39;color:#a19baa}
 }
 
 
-#dispatch-signup[hidden],#dispatch-contact[hidden],#dispatch-frame[hidden]{display:none!important}#dispatch-signup{width:100%;cursor:pointer;font:inherit;font-weight:700}#dispatch-frame{display:block;width:100%;height:355px;border:0;background:transparent}@media(max-width:420px){#dispatch-frame{height:430px}}
+#dispatch-signup[hidden],#dispatch-contact[hidden],#dispatch-frame[hidden]{display:none!important}#dispatch-signup{width:100%;cursor:pointer;font:inherit;font-weight:700}#dispatch-frame{display:block;width:100%;height:500px;border:0;background:transparent}#updates .newsletter>div:first-child{flex:1;min-width:0}#updates .nl-box{max-width:390px;flex:0 1 390px;min-width:0;padding:20px}@media(max-width:950px){#updates .nl-box{max-width:100%;flex:auto}}
 </style>
 <link rel="stylesheet" href="motion.css">
 </head>
@@ -278,12 +278,35 @@ if(location.protocol!=="https:"||location.hostname!=="deploy-preview-5--vavework
 const a=document.getElementById("dispatch-signup"), frame=document.getElementById("dispatch-frame"), status=document.getElementById("dispatch-status");
 a.hidden=false;
 document.getElementById("dispatch-contact").hidden=true;
-status.textContent="Private preview. Test the confirmation flow using the store inbox only.";
+status.textContent="Private preview. Test newsletter signup using the store inbox only.";
+let observer=null;
+frame.addEventListener("load",()=>{
+ try{
+  const doc=frame.contentDocument;
+  if(!doc||doc.location.origin!==location.origin||doc.location.pathname!=="/staging-dispatch-form.html")return;
+  if(observer)observer.disconnect();
+  const resize=()=>{
+   let bottom=0;
+   for(const child of doc.body.children){
+    if(child.hidden||child.tagName==="SCRIPT"||child.tagName==="STYLE")continue;
+    const rect=child.getBoundingClientRect();
+    if(rect.height>0)bottom=Math.max(bottom,rect.bottom+doc.defaultView.scrollY);
+   }
+   frame.style.height=Math.max(120,Math.ceil(bottom)+12)+"px";
+  };
+  resize();
+  if(typeof ResizeObserver==="function"){
+   observer=new ResizeObserver(resize);
+   for(const child of doc.body.children){if(child.tagName!=="SCRIPT")observer.observe(child);}
+  }
+ }catch{frame.style.height="500px";}
+});
 a.addEventListener("click",()=>{
  frame.src="staging-dispatch-form.html";
  frame.hidden=false;
  a.hidden=true;
- status.textContent="Confirmation is handled by Brevo. Public enrollment is not active.";
+ status.textContent="Private preview · store inbox only.";
+ document.getElementById("dispatch-intro").textContent="Workflow tips, new releases and occasional product updates. No unnecessary emails.";
 });
 })();
 </script>
