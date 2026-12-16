@@ -30,7 +30,7 @@ async function paypal(path,token,method="GET",body,requestId){
 }
 async function auth(){
  const id=process.env.PAYPAL_CLIENT_ID,secret=process.env.PAYPAL_CLIENT_SECRET;
- if(!id||!secret||id==="disabled"||secret==="disabled")throw Error("Sandbox credentials unavailable.");
+ if(!id||!secret||["off","disabled"].includes(id.toLowerCase())||["off","disabled"].includes(secret.toLowerCase()))throw Error("Sandbox credentials unavailable.");
  const r=await fetch(base+"/v1/oauth2/token",{method:"POST",headers:{Authorization:"Basic "+Buffer.from(id+":"+secret).toString("base64"),"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials",redirect:"error",signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error("Sandbox authentication failed.");
  const d=await r.json();if(typeof d.access_token!=="string"||!d.access_token)throw Error("Sandbox authentication failed.");
@@ -56,7 +56,7 @@ exports.handler=async event=>{
  try{
   if(b.action==="create"&&Object.keys(b).every(k=>k==="action")){
    const token=await auth();
-   const d=await paypal("/v2/checkout/orders",token,"POST",{intent:"CAPTURE",purchase_units:[{reference_id:"VAVE-QA-SAMPLE",description:"Fictional Vave QA sample - no product",amount:{currency_code:"USD",value:"1.00"}}],payment_source:{paypal:{experience_context:{shipping_preference:"NO_SHIPPING",user_action:"PAY_NOW",return_url:preview+"/staging-payment-test.html",cancel_url:preview+"/staging-payment-test.html"}}}},crypto.randomUUID());
+   const d=await paypal("/v2/checkout/orders",token,"POST",{intent:"CAPTURE",purchase_units:[{reference_id:"VAVE-QA-SAMPLE",description:"Fictional Vave QA sample - no product",amount:{currency_code:"USD",value:"1.00"}}],payment_source:{paypal:{experience_context:{shipping_preference:"NO_SHIPPING",user_action:"PAY_NOW",return_url:preview+"/staging-payment-test.html?result=approved",cancel_url:preview+"/staging-payment-test.html?result=cancelled"}}}},crypto.randomUUID());
    if(!validId(d.id))throw Error("Unexpected order identifier.");
    // Inspect the seller on this fictional order; never expose full account identifiers.
    let sellerType="not_reported";
