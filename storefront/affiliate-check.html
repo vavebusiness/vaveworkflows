@@ -35,13 +35,18 @@ async function run(){
  check($('tbody').innerText.includes('Creator.7'),'Attribution');
  ok('accept');nav('Overview');act('advance');nav('Payouts');ok('prepare');
  check($('tbody').innerText.includes('Creator.7')&&$('tbody').innerText.includes('$5.99'),'Payout');
- ok('review');ok('failed');ok('prepare');ok('review');ok('paid');
+ act('csv');
+ const csv=$('textarea').value.split('\n').slice(1);
+ check(csv.length===6&&csv.reduce((n,l)=>n+Number(l.split(',')[3].replaceAll('"','')),0)===23382,'CSV total');
+ tap('dialog button[type=submit]');
+ ok('review');act('csv');check($('textarea').value.split('\n').length===6,'Exclude in review');tap('dialog button[type=submit]');
+ ok('failed');ok('prepare');ok('review');ok('paid');
  nav('Sales');act('refund');$('[name=amount]').value='2.00';tap('dialog .primary');
  check($('tbody').innerText.includes('−$2.00'),'Refund');
  await page(url);nav('Payouts');check($('tbody').innerText.includes('Paid'),'Persistence');
  nav('Creator view');pick();check($('main').innerText.includes('-$1.20'),'Negative carry forward');
  actReset();check(!$('main').innerText.includes('Creator.7'),'Reset');
- log.textContent+='\nPASS application, approval, referral, declined consent, attributed test order, 60% approval, advance, prepare, review, fail, retry, paid, partial refund, reload, negative adjustment, reset.';
+ log.textContent+='\nPASS application, approval, referral, declined consent, attributed test order, 60% approval, advance, prepare, CSV totals and exclusion, review, fail, retry, paid, partial refund, reload, negative adjustment, reset.';
 }
 run().catch(e=>log.textContent+='\nFAILED '+e.message);
 </script></html>
