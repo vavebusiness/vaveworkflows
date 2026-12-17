@@ -180,7 +180,48 @@ footer{border-color:#302b39;color:#a19baa}
 
 </style>
 <link rel="stylesheet" href="motion.css">
-</head>
+<style>
+html{scroll-padding-top:94px}
+.footer-grid{flex-wrap:wrap}
+.footer-grid .links{flex-wrap:wrap;gap:12px 20px;max-width:100%}
+.footer-grid .links a{padding:5px 0}
+.mini-cover{height:auto;min-height:165px;flex-shrink:0}
+.hero>*,.affiliate-hero>*,.sec-head>*,.newsletter>*,.dialog{min-width:0}
+.dialog{overscroll-behavior:contain;max-height:min(90vh,90dvh);overflow-wrap:anywhere}
+.dialog h2{padding-right:30px}
+.tabs{flex-wrap:wrap}
+@media(max-width:800px){
+ html{scroll-padding-top:130px}
+ header .wrap{flex-wrap:wrap;gap:6px 10px;padding-top:10px}
+ header nav{display:flex;order:3;flex:1 0 100%;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:0 0 7px;font-size:12px}
+ header nav a{padding:8px 0}
+ .footer-grid{flex-direction:column}
+ .product button,.filter,.close{min-height:44px}
+ .close{min-width:44px}
+ .sec-head{flex-direction:column;align-items:stretch}
+}
+@media(max-width:480px){
+ .footer-grid .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:4px 12px}
+ .footer-grid .links a{padding:10px 0}
+ .hero h1{font-size:clamp(36px,11.5vw,47px)}
+ .cover{width:100%;min-width:0;aspect-ratio:auto;min-height:285px}
+ .cover-title{font-size:clamp(29px,9.6vw,41px)}
+ .hero,.affiliate-hero,.product-grid,.step-grid,.affiliate-list,.faq{grid-template-columns:minmax(0,1fr)}
+ .affiliate-hero,.newsletter,.nl-box{padding:18px}
+ .overlay{padding:12px}
+ .dialog{padding:22px}
+ .dialog h2{font-size:26px}
+ .filter{padding:7px 10px}
+ .head-link{padding:10px 12px}
+ .hero p,.step,.dialog,.affiliate-hero,.newsletter,footer{overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+ .logo{font-size:10px;gap:7px}
+ header nav{font-size:11px;gap:3px 6px}
+ .filter{font-size:11px;padding:6px 8px}
+ .rate .big{font-size:60px}
+}
+</style></head>
 <body class="storefront-page">
 <header><div class="wrap"><a class="logo" href="#home" aria-label="Vave Workflows"><span class="mark">V/</span><span>VAVE <em>WORKFLOWS</em></span></a><nav aria-label="Main navigation"><a href="#products">Products</a><a href="#how">How it works</a><a href="#affiliates">Affiliate Program</a><a href="#updates">Updates</a></nav><a class="head-link" href="contact.html">Contact <span aria-hidden="true">↗</span></a></div></header>
 <main id="home">
@@ -265,7 +306,7 @@ const grid=document.querySelector('#products-grid');
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function render(filter='all'){grid.innerHTML=products.filter(p=>filter==='all'||(filter==='featured'?p.featured:!p.featured)).map(p=>{const n=products.indexOf(p);return `<article class="product"><div class="mini-cover"><span>VAVE / ${esc(p.category.toUpperCase())}</span><h3>${esc(p.name.replace(/^Vave /,''))}</h3></div><div class="product-content"><div class="tag">${p.featured?'FEATURED / LAUNCH COLLECTION':'LAUNCH COLLECTION'}</div><p>${esc(p.desc)}</p><div class="price-line"><span class="price">${p.price||'—'}</span><span class="status ${p.featured?'':'muted-status'}">${'Prelaunch'}</span></div><button type="button" aria-haspopup="dialog" aria-label="Explore details: ${esc(p.name)}" onclick="showProduct(${n})">Explore details ↗</button></div></article>`}).join('');}
 let modalReturnFocus=null; const modal=document.querySelector('#modal'); const backgroundRegions=[document.querySelector('header'),document.querySelector('main'),document.querySelector('footer')].filter(Boolean); const setBackgroundInert=value=>backgroundRegions.forEach(x=>{x.inert=value});
-window.showProduct=function(i){const p=products[i];if(!p)return;modalReturnFocus=document.activeElement;if(typeof window.vaveTrackProduct==='function')window.vaveTrackProduct(p.name);document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;document.querySelector('#modalStatus').textContent='Planned one-time price: '+p.price+'. Checkout is disabled.';modal.classList.add('open');modal.setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';document.querySelector('#closeModal').focus();};
+window.showProduct=function(i){const p=products[i];if(!p)return;modalReturnFocus=document.activeElement;if(typeof window.vaveTrackProduct==='function')window.vaveTrackProduct(p.name);document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;document.querySelector('#modalStatus').textContent='Planned one-time price: '+p.price+'. Checkout is disabled.';modal.classList.add('open');modal.querySelector('.dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';document.querySelector('#closeModal').focus();};
 function closeModal(){if(!modal.classList.contains('open'))return;setBackgroundInert(false);modal.classList.remove('open');document.body.style.overflow='';if(modalReturnFocus?.isConnected)modalReturnFocus.focus();modal.setAttribute('aria-hidden','true');modalReturnFocus=null;}document.querySelector('#closeModal').onclick=closeModal;document.querySelector('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape'){e.preventDefault();closeModal();return;}if(e.key==='Tab'){const items=[...modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}}});document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});btn.classList.add('active');btn.setAttribute('aria-pressed','true');render(btn.dataset.filter)}));render();
 </script>
 <script src="motion.js" defer></script>
