@@ -150,7 +150,7 @@ function payouts(){
 }
 function report(){
  const p=users.find(p=>p.id===chosen)||users.find(approved)||users[0];
- if(!p)return intro('Creator view','No creators yet','Approve an application to generate a referral link.');
+ if(!p)return mode==='creator'?intro('Creator view','Join Vave Partners','Use a test channel name to request access.',button('Apply','apply','','primary')):intro('Creator view','No creators yet','Approve an application to generate a referral link.');
  chosen=p.id;
  const b=balance(p),count=p.sales.filter(s=>s.state!=='void').length;
  const select=mode==='creator'?'':'<select aria-label="Creator" id="pick">'+users.filter(approved).map(q=>'<option value="'+safe(q.id)+'" '+(q.id===chosen?'selected':'')+'>'+safe(q.name)+'</option>').join('')+'</select>';
@@ -240,11 +240,12 @@ function shop(p){
 $('#app').onchange=e=>{if(e.target.id==='filter')filter=e.target.value;if(e.target.id==='pick')chosen=e.target.value;draw()};
 $('#app').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
- const {act,key}=b.dataset;
+ const {act,id:key}=b.dataset;
  if(act==='nav')return go(key);
  if(act==='creator'){chosen=key;return go('Creator view')}
  if(act==='copy'){try{await navigator.clipboard.writeText($('#link').value);pop('Link copied')}catch{$('#link').select();pop('Link selected. Use Copy.')}return}
  if(act==='csv')return download();
+ if(act==='apply'&&!demo)return ask('Apply for the sandbox','Only your verified test address is used.','<label>Channel name<input name="channel" required minlength="2" maxlength="42"></label>','Apply',data=>change('apply','',data));
  if(act==='shop'&&demo)return shop(key?users.find(u=>u.id===key):users.find(approved));
  if(act==='refund'&&demo){
   const sale=sales().find(x=>x.s.id===key).s,v=((sale.gross-sale.refunded)/100).toFixed(2);
