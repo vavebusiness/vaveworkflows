@@ -180,11 +180,17 @@ function ask(title,note,fields,submit,run){
  dialog.showModal();
 }
 function download(){
- const rows=tickets().filter(x=>active(x.t)).map(({p,t})=>[t.cutoff,p.name,p.email,t.cents,'USD',t.state,t.id]);
- if(!rows.length){pop('Prepare a batch before exporting.');return}
+ const rows=tickets().filter(x=>x.t.state==='prepared').map(({p,t})=>[t.cutoff,p.name,p.email,t.cents,'USD',t.state,t.id]);
+ if(!rows.length){pop('Only prepared payments can be exported.');return}
  const field=x=>'"'+String(x).replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
  const content=[['cutoff_utc','creator','sandbox_email','amount_cents','currency','state','ticket'],...rows].map(row=>row.map(field).join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}));a.download='Vave-sandbox-batch.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ const total=rows.reduce((n,r)=>n+r[3],0);
+ dialog.innerHTML='<form method="dialog"><h2 id="question">Batch export</h2><p>'+rows.length+' prepared payments · '+money(total)+' · USD cents. In-review payments are excluded. This is a review list.</p><textarea readonly aria-label="CSV preview" style="min-width:0;width:100%;height:148px;resize:vertical;font:12px/1.6 monospace;background:#0d0d15;color:#eee;padding:10px;border:1px solid #38334a;border-radius:8px;white-space:pre"></textarea><div class="row"><button type="submit">Close</button><button type="button" id="copyCSV">Copy CSV</button><button type="button" id="fileCSV" class="primary">Download</button></div></form>';
+ $('textarea').value=content;
+ $('#copyCSV').onclick=async()=>{try{await navigator.clipboard.writeText(content);$('#copyCSV').textContent='Copied'}catch{$('textarea').select();$('#copyCSV').textContent='Selected'}};
+ $('#fileCSV').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}));a.download='Vave-sandbox-batch.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };dialog.showModal();
 }
 const go=v=>{view=v;filter='All';draw();scrollTo(0,0)};
 const current=()=>new Date().toISOString();
