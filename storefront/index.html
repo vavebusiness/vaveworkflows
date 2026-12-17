@@ -182,10 +182,12 @@ footer{border-color:#302b39;color:#a19baa}
 <link rel="stylesheet" href="motion.css">
 <style>
 html{scroll-padding-top:94px}
+@media(min-width:951px){.hero{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}}
 .footer-grid{flex-wrap:wrap}
 .footer-grid .links{flex-wrap:wrap;gap:12px 20px;max-width:100%}
 .footer-grid .links a{padding:5px 0}
 .mini-cover{height:auto;min-height:165px;flex-shrink:0}
+.hero .cover{max-width:100%;width:100%}
 .hero>*,.affiliate-hero>*,.sec-head>*,.newsletter>*,.dialog{min-width:0}
 .dialog{overscroll-behavior:contain;max-height:min(90vh,90dvh);overflow-wrap:anywhere}
 .dialog h2{padding-right:30px}
