@@ -8,8 +8,13 @@ This is a release-candidate operations runbook, not an active payout system. No 
 - Keep pending, approved, reversed and paid amounts distinct. A pending commission is not available cash.
  
 ## Proposed payout cadence for review
-- Monthly payout batch, with a 30-day hold after verified capture to allow for reversals; suggested $25 minimum transferable balance. Carry smaller balances forward. These two timing/threshold settings are proposals, not active or promised.
-- Before any batch: reconcile payment captures and refunds; compare order-level ledger totals to each dashboard; exclude disputed/refunded sales and duplicates; verify the recipient's own payout account through the provider.
+- No store minimum. Include every positive eligible balance. No blanket 30-day hold.
+- Recommended schedule for review is every 14 days. Monthly remains an option. Neither schedule is active.
+- Reserve the 60% commission as soon as a qualifying sale is captured. Keep it separate from money available for reinvestment. Deduct fees and allow for reversals before budgeting the store share.
+- Include only cleared, undisputed amounts. Track any provider hold separately and recheck it for the next batch. Do not release the reserved commission for spending.
+- Reconcile captures, refunds and order totals against the dashboard. Verify payout destinations, exclude duplicates and group eligible amounts by affiliate and currency.
+- If PayPal enables Payouts, prepare one batch for owner approval via the API or a file upload. Confirm available funding covers the batch and provider fees. If access is unavailable, leave unsent amounts pending for manual review.
+- Test a $0.01 eligible balance, repeated runs, held funds clearing, duplicate events and partial batch failure. Reconcile uncertain transfers before retrying any recipient.
 - Show the exact total and currency to the owner before any transfer. Pay only using the eligible supported provider account, never manually bypass a provider restriction.
 - Store payout provider references and timestamps, not credentials or complete payment details. Avoid duplicate payouts using a unique batch and recipient key. After payment, independently verify provider status before marking paid. 
 - For a later refund after payout: retain original ledger, record a separate negative adjustment; do not silently modify prior transfer records. Pause unsettled amounts during disputes.
