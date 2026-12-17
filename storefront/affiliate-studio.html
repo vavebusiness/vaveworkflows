@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Vave • Affiliate studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a7a4b9;--line:#302f3c;--vio:#c0a4ff;--bg:#0c0c12;--panel:#16161f;--white:#f6f5ff;--green:#89e2c2}
+body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);background:#101016}
+header>div,main,footer{max-width:1200px;margin:auto;padding:0 4.5%}
+header>div,.row,.between,nav,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.between{justify-content:space-between}header>div{min-height:76px;padding-block:14px}
+.logo{font-size:15px;font-weight:800;letter-spacing:2px}.logo i{font-size:22px;letter-spacing:-1px;color:var(--vio);margin-right:8px}
+small,.muted,p,footer{color:var(--muted)}small{font-size:12px;display:block}b{font-weight:600}
+nav{gap:18px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+button,input,select{font:inherit;color:inherit;border-radius:9px;max-width:100%;min-height:39px;padding:9px 14px;border:1px solid #393747;background:#20202b}
+button{cursor:pointer;font-weight:600;font-size:13px}
+button:hover{background:#302f3e;border-color:#917cba}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:15px 1px;background:none;color:var(--muted)}
+nav button:hover{background:none}nav .on{color:var(--vio);border-color:var(--vio)}
+button.primary{color:#1a102c;background:#c5aaff;border-color:#c5aaff}button.primary:hover{background:#e0ceff}
+button:disabled{opacity:.5;cursor:default}
+button.link{color:var(--vio);background:none;border:0;padding:6px 0;min-height:32px}
+input,select{background:#111119;min-width:0}select{padding-right:28px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,40px);line-height:1.15;font-weight:600;letter-spacing:-1.4px;margin:6px 0}
+h2{font-size:19px;letter-spacing:-.5px;font-weight:600}h3{font-size:16px}
+.eyebrow{font-size:11px;color:var(--vio);text-transform:uppercase;font-weight:700;letter-spacing:1.6px}
+.intro{margin:30px 0 24px}
+.stats{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;margin:0 0 18px}
+.metric{padding:22px;margin:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.metric:first-child{background:radial-gradient(ellipse at 105% -50%,#8650e575,transparent 80%),linear-gradient(120deg,#261e39,#191624);border-color:#514164}
+.metric strong{font-size:clamp(24px,3.6vw,36px);font-weight:550;letter-spacing:-1px;margin:5px 0;overflow-wrap:anywhere}
+.metric:first-child strong{color:#e4d6ff}
+label,.caption{font-size:13px;font-weight:500;color:#ccc9d8}
+.head{padding:18px 22px}.head p{font-size:13px;margin-top:3px}
+.line{border-top:1px solid var(--line);padding:17px 22px}
+.pill{font-size:11px;letter-spacing:.15px;font-weight:600;border-radius:20px;white-space:nowrap;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;background:#292836;color:#c6c2d5}
+.pill:before{content:'';height:6px;width:6px;border-radius:50%;background:currentColor}
+.purple{background:#312748;color:#ceb3ff}.ok{background:#16342f;color:var(--green)}.waiting{color:#ffc998;background:#382a24}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th,td{padding:13px 16px;border-top:1px solid var(--line)}
+th{background:#111117;font-weight:500;font-size:12px;color:var(--muted)}
+th:first-child,td:first-child{padding-left:22px}td:last-child,th:last-child{padding-right:22px;text-align:right}
+td{overflow-wrap:anywhere}td b{font-size:14px}tbody tr:hover{background:#ffffff03}.amt{font-weight:600}
+.avatar{height:33px;width:33px;display:grid;place-items:center;font-size:12px;font-weight:600;background:#33264f;color:#d3bbff;border-radius:50%;flex:none}
+tr:nth-child(2n) .avatar{background:#19333e;color:#92d4df}tr:nth-child(3n) .avatar{background:#402938;color:#f9b9d9}
+.empty{text-align:center;padding:34px 15px;color:var(--muted);border-top:1px solid var(--line)}
+footer{font-size:12px;padding-block:12px 40px}dialog{color:inherit;background:#181721;border:1px solid #48425d;padding:22px;width:min(450px,94%);border-radius:18px}
+dialog::backdrop{background:#040407be;backdrop-filter:blur(5px)}
+dialog form,.stack{display:grid;gap:16px}label{display:grid;gap:6px}
+:focus-visible{outline:2px solid var(--vio);outline-offset:3px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e0d1ff;color:#1c1229;padding:13px 20px;border-radius:12px;font-weight:600;z-index:9;text-align:center;width:max-content;max-width:95%}
+#toast:empty{display:none}
+.graph{height:110px;display:flex;align-items:end;gap:7px;padding:0 22px;margin-top:12px}
+.bar{background:linear-gradient(#c9afff,#7956bd);border-radius:5px 5px 1px 1px;flex:1;min-height:2px}
+.ticks{display:flex;justify-content:space-between;padding:8px 22px 19px}
+@media(max-width:800px){
+header>div,main,footer{padding-inline:16px}
+.stats{gap:9px;grid-template-columns:1fr 1fr}
+.metric:first-child{grid-column:1/-1}.metric{padding:15px}.metric:first-child strong{font-size:34px}
+.intro{margin:22px 0 17px}nav{gap:16px;justify-content:start;flex-wrap:nowrap}nav button{font-size:12px;white-space:nowrap}
+.head,.line{padding:16px}.controls{width:100%}.controls>*{flex:1}
+table,tr,tbody{display:block}thead{display:none}tr{padding:12px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+td,td:first-child,td:last-child{border:none;padding:0;text-align:left;min-width:0}
+td:first-child,td:last-child{grid-column:1/-1}td:last-child{text-align:right}td:before{content:attr(data-label);display:block;font-size:11px;color:var(--muted)}
+td:first-child:before,td:last-child:has(button):before{display:none}
+td:last-child:empty{display:none}
+td:last-child:not(:has(button)){text-align:left;grid-column:auto}
+.logo{font-size:13px}header>div{min-height:60px}.row{gap:8px}
+}
+@media(max-width:410px){nav{gap:11px}nav button{font-size:11px}.metric strong{font-size:23px}.metric{padding:12px}button{padding:9px 11px}.pill{font-size:10px}header>div{gap:6px}}
+</style></head>
+<body><header><div><div class="logo"><i>V/</i> VAVE <span style="color:#b8a7de">PARTNERS</span></div><div class="row"><span class="pill purple" id="badge">Sandbox</span><button id="reset" class="link" hidden>Reset demo</button></div></div></header>
+<main id="app"></main><footer id="foot"></footer>
+<dialog id="dialog" aria-labelledby="question"></dialog><div role="status" id="toast"></div>
+<script>
+'use strict';
+const sample=[{"id":"0caa744d-85c0-471f-b662-287075539bd8","due":0,"code":null,"name":"Daily.Studio","email":"studio6@example.invalid","sales":[],"cutoff":"2026-12-04T00:00:00+00:00","status":"pending","visits":0,"payouts":[]},{"id":"f91cb853-e159-4e99-ac1f-6c801d59eb2e","due":1799,"code":"qa-edecffaddd0da11b6032","name":"Edit.Club","email":"studio5@example.invalid","sales":[{"id":"2cb19f1a-796e-40de-85a3-1c96212beae4","item":"Vave AI Lead Magnet Builder","sold":"2026-12-02T19:00:00+00:00","gross":2999,"state":"sandbox_approved","earned":1799,"original":1799,"refunded":0}],"cutoff":"2026-12-04T00:00:00+00:00","status":"sandbox_approved","visits":6,"payouts":[]},{"id":"d02ab692-b647-4b97-b272-8bf01df12665","due":3297,"code":"qa-6fb2277f870479426526","name":"Mira.Creates","email":"studio3@example.invalid","sales":[{"id":"cab0b163-1787-4c3a-8598-8d9a4022ff1e","item":"Vave Viral Hook Lab","sold":"2026-12-02T21:00:00+00:00","gross":999,"state":"sandbox_approved","earned":599,"original":599,"refunded":0},{"id":"28e002cb-c70a-4142-805e-a3740ceaec6e","item":"Vave Carousel and Reel Kit","sold":"2026-11-30T21:00:00+00:00","gross":1499,"state":"sandbox_pending","earned":899,"original":899,"refunded":0},{"id":"6dd5c581-0161-426e-b6e6-0060d73550be","item":"Vave Content Repurposer","sold":"2026-11-28T21:00:00+00:00","gross":1999,"state":"sandbox_approved","earned":1199,"original":1199,"refunded":0},{"id":"74d904b6-1d09-4c93-ac7c-8c7e56c2f5f8","item":"Vave AI YouTube Studio","sold":"2026-11-26T21:00:00+00:00","gross":2499,"state":"sandbox_approved","earned":1499,"original":1499,"refunded":0}],"cutoff":"2026-12-04T00:00:00+00:00","status":"sandbox_approved","visits":26,"payouts":[]},{"id":"4c6ae20b-d5c8-46bf-aea8-3d77c5c44bdb","due":4497,"code":"qa-6ee2e566a7213231dc1d","name":"Orbit.Lab","email":"studio4@example.invalid","sales":[{"id":"d2531b69-550c-4c4d-b135-676e18307bcb","item":"Vave Content Repurposer","sold":"2026-12-02T20:00:00+00:00","gross":1999,"state":"sandbox_approved","earned":1199,"original":1199,"refunded":0},{"id":"ba15b964-5c9a-4d1a-9168-506410f1dee8","item":"Vave AI YouTube Studio","sold":"2026-11-30T20:00:00+00:00","gross":2499,"state":"sandbox_approved","earned":1499,"original":1499,"refunded":0},{"id":"7328914d-e5b0-4ef1-8f35-9999016da267","item":"Vave AI Lead Magnet Builder","sold":"2026-11-28T20:00:00+00:00","gross":2999,"state":"sandbox_approved","earned":1799,"original":1799,"refunded":0}],"cutoff":"2026-12-04T00:00:00+00:00","status":"sandbox_approved","visits":18,"payouts":[]},{"id":"c2b60a64-18fa-464e-ae2d-1e318060952b","due":4796,"code":"qa-247c2d80eb20dbf25ee5","name":"Pixel.Notes","email":"studio2@example.invalid","sales":[{"id":"8fa5cba5-4fbc-493e-95e0-5445aa4e0728","item":"Vave AI UGC Ad Studio","sold":"2026-12-02T22:00:00+00:00","gross":3499,"state":"sandbox_approved","earned":2099,"original":2099,"refunded":0},{"id":"1ed1b2d7-796f-4bf9-8536-5d5096a87685","item":"Vave AI Lead Reply & Follow-up Assistant","sold":"2026-11-30T22:00:00+00:00","gross":3999,"state":"sandbox_pending","earned":2399,"original":2399,"refunded":0},{"id":"2f0d1670-1ce0-46e7-82ed-3586ddbf5325","item":"Vave Viral Hook Lab","sold":"2026-11-28T22:00:00+00:00","gross":999,"state":"sandbox_approved","earned":599,"original":599,"refunded":0},{"id":"8f62e0ff-985e-4fdf-ba50-c0b81958b545","item":"Vave Carousel and Reel Kit","sold":"2026-11-26T22:00:00+00:00","gross":1499,"state":"sandbox_approved","earned":899,"original":899,"refunded":0},{"id":"1d5619ea-b447-4efa-869d-7db69520dc00","item":"Vave Content Repurposer","sold":"2026-11-24T22:00:00+00:00","gross":1999,"state":"sandbox_approved","earned":1199,"original":1199,"refunded":0}],"cutoff":"2026-12-04T00:00:00+00:00","status":"sandbox_approved","visits":35,"payouts":[]},{"id":"2b4e1258-e990-47dc-9d89-6fc19cba2a44","due":8394,"code":"qa-ba613cbdedd613a8f524","name":"Studio.Nova","email":"studio1@example.invalid","sales":[{"id":"44ab941f-be66-4b04-a712-f74f1662a94f","item":"Vave AI YouTube Studio","sold":"2026-12-02T23:00:00+00:00","gross":2499,"state":"sandbox_approved","earned":1499,"original":1499,"refunded":0},{"id":"4ba2ef75-1bdb-498e-971f-a19ebdff32be","item":"Vave AI Lead Magnet Builder","sold":"2026-11-30T23:00:00+00:00","gross":2999,"state":"sandbox_pending","earned":1799,"original":1799,"refunded":0},{"id":"f4f641e4-a266-4ef0-a756-62f5468ffbab","item":"Vave AI UGC Ad Studio","sold":"2026-11-28T23:00:00+00:00","gross":3499,"state":"sandbox_approved","earned":1799,"original":2099,"refunded":500},{"id":"7fd7dd0e-1d7e-4396-9278-e259b234fb0b","item":"Vave AI Lead Reply & Follow-up Assistant","sold":"2026-11-26T23:00:00+00:00","gross":3999,"state":"sandbox_approved","earned":2399,"original":2399,"refunded":0},{"id":"e3e35a69-6158-470a-a0d4-d7512803c633","item":"Vave Viral Hook Lab","sold":"2026-11-24T23:00:00+00:00","gross":999,"state":"sandbox_approved","earned":599,"original":599,"refunded":0},{"id":"3f72f84e-b5e7-4fb0-a6af-b4f14fe21a10","item":"Vave Carousel and Reel Kit","sold":"2026-11-22T23:00:00+00:00","gross":1499,"state":"sandbox_approved","earned":899,"original":899,"refunded":0},{"id":"09a6c770-5079-4e2d-9eb5-ae56a95185a3","item":"Vave Content Repurposer","sold":"2026-11-20T23:00:00+00:00","gross":1999,"state":"sandbox_approved","earned":1199,"original":1199,"refunded":0}],"cutoff":"2026-12-04T00:00:00+00:00","status":"sandbox_approved","visits":47,"payouts":[]}], products=[{"slug": "viral-hook-lab", "price_cents": 999, "title": "Vave Viral Hook Lab"}, {"slug": "carousel-reel-kit", "price_cents": 1499, "title": "Vave Carousel and Reel Kit"}, {"slug": "content-repurposer", "price_cents": 1999, "title": "Vave Content Repurposer"}, {"slug": "ai-youtube-studio", "price_cents": 2499, "title": "Vave AI YouTube Studio"}, {"slug": "ai-lead-magnet-builder", "price_cents": 2999, "title": "Vave AI Lead Magnet Builder"}, {"slug": "ai-ugc-ad-studio", "price_cents": 3499, "title": "Vave AI UGC Ad Studio"}, {"slug": "ai-lead-reply-assistant", "price_cents": 3999, "title": "Vave AI Lead Reply & Follow-up Assistant"}];
+const $=s=>document.querySelector(s), demo=Array.isArray(sample), disk='vave.partners.sandbox.2'+(location.hash==='#layout-check'?'.qa':''), day=86400000, cycle=14*day;
+const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=x=>new Intl.NumberFormat('en-US',{currency:'USD',style:'currency'}).format(x/100);
+const date=x=>new Date(x).toLocaleDateString('en-GB',{month:'short',day:'numeric',timeZone:'UTC'});
+const sum=(xs,key)=>xs.reduce((n,row)=>n+row[key],0);
+const approved=p=>p.status==='sandbox_approved', pending=s=>s.state==='sandbox_pending', active=t=>['prepared','review'].includes(t.state);
+const id=()=>crypto.randomUUID(), copy=x=>JSON.parse(JSON.stringify(x));
+const button=(label,act,key='',c='')=>'<button type="button" class="'+c+'" data-act="'+act+'" data-id="'+safe(key)+'">'+label+'</button>';
+const pill=(s,style='')=>'<span class="pill '+style+'">'+safe(s)+'</span>';
+const tag=s=>pill(({sandbox_approved:'Approved',sandbox_pending:'Pending',void:'Reversed',pending:'Application',prepared:'Ready',review:'In review',paid:'Paid',failed:'Failed',cancelled:'Cancelled',disabled:'Inactive'})[s]||s,['paid','sandbox_approved'].includes(s)?'ok':['pending','sandbox_pending','review'].includes(s)?'waiting':s==='prepared'?'purple':'');
+const person=p=>'<div class="row"><span class="avatar">'+safe(p.name.split(/[._ -]+/).map(s=>s[0]).join('').slice(0,2).toUpperCase())+'</span><b>'+safe(p.name)+'</b></div>';
+const metric=(label,val,detail)=>'<div class="metric"><span class="caption">'+label+'</span><strong>'+safe(val)+'</strong><small>'+safe(detail)+'</small></div>';
+const table=(labels,rows,empty)=>rows.length?'<table><thead><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td data-label="'+labels[i]+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">'+safe(empty||'Nothing here yet.')+'</div>';
+const panel=(title,info,controls,body)=>'<section class="panel"><div class="head between"><div><h2>'+title+'</h2><p>'+info+'</p></div>'+controls+'</div>'+body+'</section>';
+const intro=(top,title,desc,controls='')=>'<div class="intro between"><div><div class="eyebrow">'+top+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+controls+'</div>';
+const stats=(...cards)=>'<div class="stats">'+cards.join('')+'</div>';
+let users=[], mode=demo?'demo':'', view='Overview', chosen='', filter='All', batchTime=0, notice, busy=false;
+const pop=t=>{clearTimeout(notice);$('#toast').textContent=t;notice=setTimeout(()=>$('#toast').textContent='',3600)};
+const store=()=>{if(demo)try{localStorage.setItem(disk,JSON.stringify({users,batchTime}))}catch{pop('This session cannot save changes.')}};
+function loadDemo(fresh=false){
+ let prior;try{prior=JSON.parse(localStorage.getItem(disk))}catch{}
+ if(!fresh&&prior?.users){users=prior.users;batchTime=prior.batchTime;return}
+ users=copy(sample);
+ batchTime=Date.parse(users[0].cutoff);
+ store();
+}
+function balance(p){
+ const sales=p.sales.filter(approvedSale),pay=p.payouts;
+ const sent=sum(pay.filter(t=>t.state==='paid'),'cents');
+ const reserved=sum(pay.filter(active),'cents');
+ const due=sum(sales.filter(s=>Date.parse(s.sold)<batchTime),'earned')-sent;
+ const now=sum(sales,'earned')-sent;
+ const eligible=approved(p)&&!pay.some(t=>active(t)||(Date.parse(t.cutoff)===batchTime&&t.state==='paid'));
+ return {sent,open:reserved,ready:eligible?Math.max(0,due):0,net:now,pending:sum(p.sales.filter(pending),'earned')};
+}
+function approvedSale(s){return s.state==='sandbox_approved'}
+const totals=()=>{const rows=users.map(balance);return Object.fromEntries(['sent','open','ready','net','pending'].map(k=>[k,sum(rows,k)]))};
+const tickets=()=>users.flatMap(p=>p.payouts.map(t=>({p,t}))).sort((a,b)=>Number(active(b.t))-Number(active(a.t))||Date.parse(b.t.updated)-Date.parse(a.t.updated));
+const sales=()=>users.flatMap(p=>p.sales.map(s=>({p,s}))).sort((a,b)=>Date.parse(b.s.sold)-Date.parse(a.s.sold));
+const link=p=>demo?location.href.split(/[?#]/)[0]+'?ref='+p.code:location.origin+'/?ref='+p.code;
+const options=(list,v)=>list.map(l=>'<option '+(l===v?'selected':'')+'>'+safe(l)+'</option>').join('');
+const selector=list=>'<select id="filter" aria-label="Filter records">'+options(list,filter)+'</select>';
+const nav=()=>'<nav>'+['Overview','Sales','Payouts','Creator view'].map(v=>button(v,'nav',v,view===v?'on':'')).join('')+'</nav>';
+const group=(...b)=>'<div class="row">'+b.join('')+'</div>';
+function overview(){
+ const a=totals(),approvedCount=users.filter(approved).length;
+ const rows=[...users].sort((x,y)=>balance(y).net-balance(x).net).filter(p=>filter==='All'||(filter==='Active'?approved(p):filter==='Applications'?p.status==='pending':p.status==='disabled'));
+ return intro('Owner workspace','Affiliate overview','60% per qualifying sale · Every 14 days · No minimum',group(demo?button('Add test creator','add'):'',button('Review payouts →','nav','Payouts','primary')))+
+ stats(metric('Ready to batch',money(a.ready),'Approved through '+date(batchTime-day)+' UTC'),metric('Pending review',money(a.pending),sales().filter(x=>pending(x.s)).length+' sales to check'),metric('Paid to creators',money(a.sent),money(a.open)+' in open batches'))+
+ panel('Creators',approvedCount+' active · '+users.filter(p=>p.status==='pending').length+' awaiting approval',selector(['All','Active','Applications','Inactive']),
+ table(['Creator','Status','Visits','Sales','Balance',''],rows.map(p=>[person(p),tag(p.status),p.visits,p.sales.filter(s=>s.state!=='void').length,'<b>'+money(balance(p).net)+'</b>',approved(p)?button('View report →','creator',p.id,'link'):p.status==='pending'?group(button('Decline','decline',p.id),button('Approve','approve',p.id,'primary')):'—']),'No matching creators.'))+
+ panel('Next payout cutoff',date(batchTime+cycle)+' at 00:00 UTC · All amounts in USD',demo?button('Advance 14 days','advance'):'','');
+}
+function orders(){
+ const list=sales().filter(({s})=>filter==='All'||(filter==='Pending'?pending(s):filter==='Approved'?approvedSale(s):s.refunded>0||s.state==='void'));
+ return intro('Order review','Referred sales','Approve each verified purchase before it can enter a batch.',demo?button('Test a referral','shop','','primary'):'')+
+ panel('Sales ledger',list.length+' orders · Refunds reduce the commission on the remaining price.',selector(['All','Pending','Approved','Refunds']),
+ table(['Creator','Product','Order','Commission','Status',''],list.map(({p,s})=>[person(p),safe(s.item.replace(/^Vave /,''))+'<small>'+date(s.sold)+'</small>',money(s.gross)+(s.refunded?'<small>−'+money(s.refunded)+' refunded</small>':''),money(s.earned),tag(s.state),
+ group(pending(s)&&approved(p)?button('Approve sale','accept',s.id,'primary'):'',demo&&s.state!=='void'?button('Refund','refund',s.id,'link'):'')]),'No matching orders.'));
+}
+function payouts(){
+ const t=totals(),open=tickets().filter(x=>active(x.t)),ready=users.filter(p=>balance(p).ready>0);
+ const choices=group(button('Export CSV','csv'),ready.length?button('Prepare '+money(t.ready),'prepare','','primary'):'');
+ return intro('Manual settlement','Payouts','Check the amount and destination before recording each result.',choices)+
+ stats(metric('Ready to batch',money(t.ready),ready.length+' eligible creators'),metric('Awaiting result',money(t.open),open.length+' open payments'),metric('Recorded paid',money(t.sent),'Confirmed references only'))+
+ panel('Payout history','A payment in review stays locked until the outcome is known.','',
+ table(['Creator','Cutoff','Amount','Status','Action'],tickets().map(({p,t})=>['<b>'+safe(p.name)+'</b><small>'+safe(p.email)+'</small>',date(t.cutoff),'<b>'+money(t.cents)+'</b>',tag(t.state),t.state==='prepared'?group(button('Cancel','cancelled',t.id,'link'),button('Start review','review',t.id,'primary')):t.state==='review'?group(button('Failed','failed',t.id),button('Record paid','paid',t.id,'primary')):safe(t.ref||'—')]),'Prepare a batch to see individual payments.'))+
+ panel('Eligible balances','Approved sales before '+date(batchTime)+' at 00:00 UTC. No transfer is initiated here.','',table(['Creator','Destination','Amount'],ready.map(p=>[person(p),safe(p.email),money(balance(p).ready)]),'No additional balances are due.'));
+}
+function report(){
+ const p=users.find(p=>p.id===chosen)||users.find(approved)||users[0];
+ if(!p)return mode==='creator'?intro('Creator view','Join Vave Partners','Use a test channel name to request access.',button('Apply','apply','','primary')):intro('Creator view','No creators yet','Approve an application to generate a referral link.');
+ chosen=p.id;
+ const b=balance(p),count=p.sales.filter(s=>s.state!=='void').length;
+ const select=mode==='creator'?'':'<select aria-label="Creator" id="pick">'+users.filter(approved).map(q=>'<option value="'+safe(q.id)+'" '+(q.id===chosen?'selected':'')+'>'+safe(q.name)+'</option>').join('')+'</select>';
+ if(!approved(p))return intro('Application',safe(p.name),p.status==='pending'?'Your application awaits review.':'This account is inactive.',select);
+ let amounts=Array.from({length:14},(_,i)=>sum(p.sales.filter(s=>{const d=batchTime-Date.parse(s.sold);return d<=(14-i)*day&&d>(13-i)*day&&approvedSale(s)}),'earned'));
+ const chart='<div class="graph">'+amounts.map((v,i)=>'<div class="bar" title="'+date(batchTime-(14-i)*day)+' · '+money(v)+'" style="height:'+100*v/Math.max(...amounts,1)+'%"></div>').join('')+'</div><div class="ticks"><small>'+date(batchTime-cycle)+'</small><small>'+date(batchTime-day)+'</small></div>';
+ return intro('Creator dashboard',safe(p.name),'60% commission · Next cutoff '+date(batchTime+cycle)+' UTC · No minimum',select)+
+ stats(metric('Approved balance',money(b.net),b.net<0?'Adjustment against future earnings':money(b.open)+' in review or prepared'),metric('Pending',money(b.pending),'Awaiting sale review'),metric('Paid',money(b.sent),'Recorded payouts'))+
+ panel('Your referral link',demo?'For testing in this browser only.':'Only purchases with valid attribution earn commission.',group(demo?button('Test link','shop',p.id):'',button('Copy link','copy',p.id,'primary')),
+ '<div class="line"><input id="link" readonly aria-label="Referral URL" style="width:100%" value="'+safe(link(p))+'"></div>')+
+ panel('Approved earnings','Last closed cycle · '+money(amounts.reduce((a,b)=>a+b,0)),pill(p.visits+' visits · '+count+' sales','purple'),chart)+
+ panel('Order activity','All referred sales','',''+table(['Workflow','Date','Status','Commission'],p.sales.map(s=>[safe(s.item),date(s.sold),tag(s.state),money(s.earned)+(s.refunded?'<small>Adjusted</small>':'')])) )+
+ panel('Payout activity','Manual review every 14 days','',table(['Cycle cutoff','Status','Amount'],p.payouts.map(t=>[date(t.cutoff),tag(t.state),money(t.cents)]),'No payments yet.'))+
+ (mode!=='creator'?button('Suspend creator','suspend',p.id,'link'):'');
+}
+function draw(){
+ $('#badge').textContent=demo?'Demo · USD':'Private QA';
+ $('#reset').hidden=!demo;
+ $('#app').innerHTML=mode==='creator'?report():nav()+({'Overview':overview,'Sales':orders,'Payouts':payouts,'Creator view':report})[view]();
+ $('#foot').textContent=demo?'Fictional data · Changes stay in this browser. No PayPal transfers, emails or live links.':'Restricted sandbox · No real funds or emails.';
+}
+const dialog=$('#dialog');
+function ask(title,note,fields,submit,run){
+ dialog.innerHTML='<form><h2 id="question">'+safe(title)+'</h2><p>'+safe(note)+'</p>'+fields+'<div class="between"><button type="button" id="close">Back</button><button class="primary">'+safe(submit)+'</button></div></form>';
+ $('#close').onclick=()=>dialog.close();
+ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));dialog.close();run(data)};
+ dialog.showModal();
+}
+function download(){
+ const rows=tickets().filter(x=>x.t.state==='prepared').map(({p,t})=>[t.cutoff,p.name,p.email,t.cents,'USD',t.state,t.id]);
+ if(!rows.length){pop('Only prepared payments can be exported.');return}
+ const field=x=>'"'+String(x).replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+ const content=[['cutoff_utc','creator','sandbox_email','amount_cents','currency','state','ticket'],...rows].map(row=>row.map(field).join(',')).join('\r\n');
+ const total=rows.reduce((n,r)=>n+r[3],0);
+ dialog.innerHTML='<form method="dialog"><h2 id="question">Batch export</h2><p>'+rows.length+' prepared payments · '+money(total)+' · USD cents. In-review payments are excluded. This is a review list.</p><textarea readonly aria-label="CSV preview" style="min-width:0;width:100%;height:148px;resize:vertical;font:12px/1.6 monospace;background:#0d0d15;color:#eee;padding:10px;border:1px solid #38334a;border-radius:8px;white-space:pre"></textarea><div class="row"><button type="submit">Close</button><button type="button" id="copyCSV">Copy CSV</button><button type="button" id="fileCSV" class="primary">Download</button></div></form>';
+ $('textarea').value=content;
+ $('#copyCSV').onclick=async()=>{try{await navigator.clipboard.writeText(content);$('#copyCSV').textContent='Copied'}catch{$('textarea').select();$('#copyCSV').textContent='Selected'}};
+ $('#fileCSV').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}));a.download='Vave-sandbox-batch.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };dialog.showModal();
+}
+const go=v=>{view=v;filter='All';draw();scrollTo(0,0)};
+const current=()=>new Date().toISOString();
+async function server(action,key,extra={}){
+ const r=await fetch('/api/partners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,...extra}),cache:'no-store',credentials:'same-origin'});
+ if(!r.ok)throw Error('Refresh before trying again.');
+ const state=await r.json();mode=state.mode;users=state.users;batchTime=Date.parse(state.cutoff);
+}
+async function change(action,key='',extra={}){
+ if(busy)return;
+ busy=true;
+ try{
+ if(!demo){await server(action,key,extra);draw();pop('Sandbox updated');return}
+ if(!loadCurrent()){draw();pop('Another tab changed the demo. Please review.');return}
+ const p=users.find(u=>u.id===key), s=sales().find(x=>x.s.id===key), pay=tickets().find(x=>x.t.id===key);
+ if(action==='advance')batchTime+=cycle;
+ else if(action==='add'){
+  const n=users.length+1;
+  users.unshift({name:'Creator.'+n,id:id(),email:'creator'+n+'@example.invalid',status:'pending',sales:[],payouts:[],visits:0});
+  filter='All';
+ }else if(action==='approve'&&p.status==='pending'){p.code='qa-'+id().replaceAll('-','').slice(0,20);p.status='sandbox_approved';filter='All'}
+ else if(action==='suspend'||action==='decline'){p.status='disabled';p.code=null;p.payouts.filter(t=>t.state==='prepared').forEach(t=>t.state='cancelled')}
+ else if(action==='accept'&&pending(s.s)&&approved(s.p))s.s.state='sandbox_approved';
+ else if(action==='refund'){
+  const sale=s.s,amount=Math.round(Number(extra.amount)*100);
+  if(!Number.isSafeInteger(amount)||amount<1||amount+sale.refunded>sale.gross)throw Error();
+  sale.refunded+=amount;sale.earned=Math.round((sale.gross-sale.refunded)*.6);
+  if(sale.refunded===sale.gross)sale.state='void';
+  s.p.payouts.filter(t=>t.state==='prepared').forEach(t=>t.state='cancelled');
+ }else if(action==='prepare'){
+  users.forEach(u=>{const cents=balance(u).ready;if(cents>0)u.payouts.unshift({id:id(),cutoff:new Date(batchTime).toISOString(),updated:current(),state:'prepared',cents})})
+ }else if(action==='shop'){
+  if(!p||!approved(p)||extra.consent!=='on'){pop('No consent. No referral or commission recorded.');return}
+  const item=products.find(i=>i.slug===extra.slug),cents=item.price_cents;
+  p.visits++;p.sales.unshift({id:id(),sold:new Date(batchTime+60000).toISOString(),state:'sandbox_pending',item:item.title,gross:cents,refunded:0,original:Math.round(cents*.6),earned:Math.round(cents*.6)});
+  view='Sales';filter='Pending';
+ }else if(pay&&({prepared:['review','cancelled'],review:['failed','paid']})[pay.t.state]?.includes(action)){
+  if(action==='paid')pay.t.ref='qa-'+id().slice(0,12);
+  pay.t.state=action;pay.t.updated=current()
+ }else throw Error();
+ store();draw();pop(({add:'Test application added',shop:'Test sale recorded for review',advance:'Demo cutoff advanced 14 days',prepare:'Batch prepared. No money moved.',failed:'Confirmed failure. Rebuild to retry.',paid:'Test payment recorded.'})[action]||'Demo updated')
+ }catch{pop('Action unavailable. Refresh to check the latest state.')}finally{busy=false}
+}
+function loadCurrent(){
+ const before=JSON.stringify([users,batchTime]);try{if(localStorage.getItem(disk))loadDemo()}catch{}
+ return before===JSON.stringify([users,batchTime]);
+}
+function shop(p){
+ if(!p||!approved(p)){pop('Choose an approved creator first.');return}
+ ask('Test a referral','Simulate a purchase through '+p.name+'’s link. The sale will appear in the current open cycle.',
+ '<label>Workflow<select name="slug">'+products.map(q=>'<option value="'+safe(q.slug)+'">'+safe(q.title)+' · '+money(q.price_cents)+'</option>').join('')+'</select></label><label style="display:flex;align-items:center"><input type="checkbox" name="consent">Allow referral tracking for 30 days</label>','Simulate order',data=>change('shop',p.id,data))
+}
+$('#app').onchange=e=>{if(e.target.id==='filter')filter=e.target.value;if(e.target.id==='pick')chosen=e.target.value;draw()};
+$('#app').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {act,id:key}=b.dataset;
+ if(act==='nav')return go(key);
+ if(act==='creator'){chosen=key;return go('Creator view')}
+ if(act==='copy'){try{await navigator.clipboard.writeText($('#link').value);pop('Link copied')}catch{$('#link').select();pop('Link selected. Use Copy.')}return}
+ if(act==='csv')return download();
+ if(act==='apply'&&!demo)return ask('Apply for the sandbox','Only your verified test address is used.','<label>Channel name<input name="channel" required minlength="2" maxlength="42"></label>','Apply',data=>change('apply','',data));
+ if(act==='shop'&&demo)return shop(key?users.find(u=>u.id===key):users.find(approved));
+ if(act==='refund'&&demo){
+  const sale=sales().find(x=>x.s.id===key).s,v=((sale.gross-sale.refunded)/100).toFixed(2);
+  return ask('Simulate a refund',sale.item+' · Open drafts for this creator will be cancelled. Completed payments remain on record.','<label>Refund amount in USD<input name="amount" required type="number" min="0.01" step="0.01" max="'+v+'" value="'+v+'"></label>','Apply refund',data=>change(act,key,data))
+ }
+ if(['prepare','review','paid','failed','suspend','cancelled','decline','approve','accept'].includes(act)){
+  const found=tickets().find(x=>x.t.id===key),who=users.find(p=>p.id===key),order=sales().find(x=>x.s.id===key);
+  const desc=found?found.p.name+' · '+money(found.t.cents)+' · '+found.p.email:who?who.name:order?order.p.name+' · '+order.s.item+' · '+money(order.s.earned):money(totals().ready)+' in approved balances';
+  const notes={prepare:'No money will move.',review:'Reserve this payment. If the result is uncertain, leave it in review.',paid:'Record a simulated success only.',failed:'Only confirm a definite failure. This allows a retry.',suspend:'The referral link will stop working.',approve:'Create a unique sandbox link.',accept:'Include this sale in the next eligible batch.',cancelled:'Release this draft.',decline:'Disable this application.'};
+  return ask(b.textContent,desc+'. '+notes[act],!demo&&act==='paid'?'<label>Sandbox reference<input required name="tx" pattern="qa-[a-zA-Z0-9_\\-]{5,80}"></label>':'','Confirm',data=>change(act,key,data))
+ }
+ change(act,key);
+};
+$('#reset').onclick=()=>ask('Reset the demo?','Discard the changes in this browser and restore sample data.','','Reset',()=>{loadDemo(true);chosen='';go('Overview')});
+addEventListener('storage',e=>{if(demo&&e.key===disk){dialog.close();loadDemo();draw()}});
+(async()=>{
+ if(demo)loadDemo();else await server('load');
+ draw();
+ const ref=new URLSearchParams(location.search).get('ref');
+ if(demo&&ref)shop(users.find(p=>p.code===ref));
+})().catch(()=>$('#app').textContent='Private sandbox unavailable. Check your session.');
+
+</script></body></html>
