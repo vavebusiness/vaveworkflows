@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>Partner studio checks</title><style>body{background:#15151f;color:white;font:14px system-ui}iframe{border:none}pre{white-space:pre-wrap}</style>
+<pre>Testing the fictional demo in a separate browser workspace…</pre>
+<iframe title="Demo" width="390" height="850"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=document.querySelector('pre');
+const check=(b,label)=>{if(!b)throw Error(label)};
+async function run(){
+ const page=src=>new Promise(ok=>{frame.onload=ok;frame.src=src});
+ const url='affiliate-studio.html#layout-check';
+ await page(url);
+ const $=s=>frame.contentDocument.querySelector(s),tap=s=>{check($(s),'Missing '+s);$(s).click()};
+ const act=a=>tap('[data-act="'+a+'"]'),ok=a=>{act(a);tap('dialog .primary')},nav=v=>tap('[data-act=nav][data-id="'+v+'"]');
+ actReset();
+ function actReset(){tap('#reset');tap('dialog .primary')}
+ let count=0;const issues=[];
+ for(const w of [320,360,390,430,621,768,810,960,1280]){
+  frame.width=w;
+  for(const tab of ['Overview','Sales','Payouts','Creator view']){
+   nav(tab);
+   await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+   if($('html').scrollWidth>w||$('main').scrollWidth>w)issues.push(tab+' at '+w);
+   count++;
+  }
+ }
+ log.textContent=count+' layouts. Overflow: '+JSON.stringify(issues);
+ frame.width=390;
+ nav('Overview');act('add');ok('approve');nav('Creator view');
+ const pick=()=>{const o=[...$('#pick').options].find(o=>o.text==='Creator.7');$('#pick').value=o.value;$('#pick').dispatchEvent(new Event('change',{bubbles:true}))};
+ pick();
+ const ref=$('#link').value;
+ await page(ref+'#layout-check');
+ tap('dialog .primary');check($('#toast').innerText.includes('No consent'),'Consent');
+ nav('Creator view');pick();act('shop');tap('[name=consent]');tap('dialog .primary');
+ check($('tbody').innerText.includes('Creator.7'),'Attribution');
+ ok('accept');nav('Overview');act('advance');nav('Payouts');ok('prepare');
+ check($('tbody').innerText.includes('Creator.7')&&$('tbody').innerText.includes('$5.99'),'Payout');
+ ok('review');ok('failed');ok('prepare');ok('review');ok('paid');
+ nav('Sales');act('refund');$('[name=amount]').value='2.00';tap('dialog .primary');
+ check($('tbody').innerText.includes('−$2.00'),'Refund');
+ await page(url);nav('Payouts');check($('tbody').innerText.includes('Paid'),'Persistence');
+ nav('Creator view');pick();check($('main').innerText.includes('-$1.20'),'Negative carry forward');
+ actReset();check(!$('main').innerText.includes('Creator.7'),'Reset');
+ log.textContent+='\nPASS application, approval, referral, declined consent, attributed test order, 60% approval, advance, prepare, review, fail, retry, paid, partial refund, reload, negative adjustment, reset.';
+}
+run().catch(e=>log.textContent+='\nFAILED '+e.message);
+</script></html>
