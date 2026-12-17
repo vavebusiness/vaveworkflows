@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Vave screen checks</title><style>body{background:#100f17;color:#fafaff;font:14px system-ui}iframe{border:0}pre{white-space:pre-wrap}</style>
+<h1>Storefront preview checks</h1><pre></pre><iframe title="Shop preview" height="844" width="390"></iframe>
+<script>
+const out=document.querySelector('pre'),frame=document.querySelector('iframe');
+const log=s=>out.textContent+=s+'\n';
+async function check(){
+ let count=0,dialogs=0,issues=0;
+ for (const page of ['index','contact','policies','affiliates']){
+  await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src=page+'.html'+(page==='contact'?'?topic=support':'')});
+  const d=frame.contentDocument,win=frame.contentWindow,all=s=>Array.from(d.querySelectorAll(s));
+  const stable=d.createElement('style');
+  stable.textContent='*,*:after,*:before{transition:none!important;animation:none!important}.motion-reveal{opacity:1!important;transform:none!important;filter:none!important}html{scroll-behavior:auto!important}';
+  d.head.append(stable);
+  for(const width of [320,360,390,430,621,768,960,1280]){
+   frame.width=width;
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   function fail(s){issues++;log(page+' '+width+' '+s)}
+   if(d.documentElement.scrollWidth>width+1)fail('overflow '+d.documentElement.scrollWidth+' '+all('body *').filter(x=>x.getBoundingClientRect().right>width+1).slice(0,6).map(x=>x.className||x.tagName).join(','));
+   const clipped=all('header nav,footer .links,.head-link,.product,.tabs,.card,.newsletter,.rate,h1,h2,h3,.button,button').filter(e=>e.clientWidth&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2));
+   if(clipped.length)fail(clipped.map(x=>(x.className||x.tagName)+' '+(x.scrollWidth-x.clientWidth)+'x'+(x.scrollHeight-x.clientHeight)).join(', '));
+   for(const child of all('.mini-cover h3,.mini-cover span')){
+    const r=child.getBoundingClientRect(),cover=child.parentElement.getBoundingClientRect();
+    if(r.top<cover.top||r.bottom>cover.bottom||r.left<cover.left||r.right>cover.right)fail('cut off '+child.textContent)
+   }
+   if(page==='contact' && (!d.querySelector('#support-card.highlighted')||!d.querySelector('#supportMailLink').href.startsWith('mailto:vaveworkflowsupport@gmail.com')))fail('support destination');
+   if(page==='index'){
+    if(!d.querySelector('nav').offsetHeight)fail('missing navigation');
+    for(const [filter,n] of [['featured',1],['upcoming',6],['all',7]]){
+     d.querySelector('[data-filter="'+filter+'"]').click();
+     if(all('.product').length!==n)fail(filter);
+    }
+    for(const btn of all('.product button')){
+     btn.focus();btn.click();
+     const dialog=d.querySelector('.dialog');
+     if(!dialog.offsetWidth||dialog.scrollWidth>dialog.clientWidth+1||!btn.getAttribute('aria-label').includes(d.querySelector('#modalTitle').textContent)||d.activeElement.id!=='closeModal')fail('dialog '+btn.getAttribute('aria-label'));
+     d.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+     if(d.activeElement!==btn||dialog.offsetWidth)fail('return focus');
+     dialogs++;
+    }
+   }
+   count++;
+  }
+  log(page+' checked at 8 widths');
+ }
+ log('Finished '+count+' layouts, '+dialogs+' dialogs, '+issues+' issues');
+ frame.width=390;frame.src='index.html#products';
+}
+if(location.hostname==='deploy-preview-9--vaveworkflows.netlify.app'||location.hostname==='localhost')check().catch(e=>log(e.message));else location.replace('/');
+</script></html>

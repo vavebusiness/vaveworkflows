@@ -61,7 +61,15 @@ footer a{color:#cbb8f6}
 @media(max-width:760px){.address{font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <link rel="stylesheet" href="motion.css">
-</head>
+<style>
+@media(max-width:760px){
+ header .wrap{flex-wrap:wrap;gap:8px;padding-block:10px}
+ .card,.topics{padding:20px;overflow-wrap:anywhere}
+ .button{min-height:44px}
+ .grid .support-card.highlighted{order:-1}
+ .footer .wrap{flex-wrap:wrap;overflow-wrap:anywhere}
+}
+</style></head>
 <body class="contact-page">
 <header><div class="wrap"><a class="logo" href="./"><span class="mark">V/</span><span>VAVE <b>WORKFLOWS</b></span></a><a class="back" href="./">← Back to store</a></div></header>
 <main class="wrap">
@@ -111,7 +119,7 @@ const subjects={
  launch:'Vave Workflow Store launch enquiry',
  support:'Vave Workflow Store support request'
 };
-const generalSubject=subjects[topic]||subjects.general;
+const generalSubject=['product','launch','affiliate'].includes(topic)?subjects[topic]:subjects.general;
 const generalBody=topic==='affiliate'?
 'Hello Vave Workflows,\n\nI would like to apply for the affiliate program.\n\nMy channel or website:\nMy audience and country:\nContent I create:\nWhy the products fit:\n\nThank you.':'';
 const supportSubject=subjects.support;
