@@ -4,7 +4,8 @@
 async function check() {
   const env = process.env;
   if (env.CONTEXT !== 'deploy-preview' || env.REVIEW_ID !== '5') return;
-  if (env.BRANCH !== 'qa-preview-recovery') return;
+  if (env.DEPLOY_PRIME_URL !== 'https://deploy-preview-5--vaveworkflows.netlify.app')
+    return 'Sandbox check skipped outside the designated preview URL.';
   if (env.PAYPAL_ENV !== 'sandbox') return 'Sandbox mode is not enabled on this preview.';
   const id = env.PAYPAL_CLIENT_ID, secret = env.PAYPAL_CLIENT_SECRET;
   if (!id || !secret) return 'Sandbox settings were unavailable at build time. Check the preview configuration.';
