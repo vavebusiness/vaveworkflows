@@ -1,3 +1,7 @@
 [build]
   publish = "storefront"
   functions = "netlify/functions"
+
+# The sandbox credential check runs only on checkout PR 5.
+[context.deploy-preview]
+  command = "node qa/paypal-sandbox-check.cjs"
