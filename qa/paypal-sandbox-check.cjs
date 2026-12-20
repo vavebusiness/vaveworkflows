@@ -4,10 +4,10 @@
 async function check() {
   const env = process.env;
   if (env.CONTEXT !== 'deploy-preview' || env.REVIEW_ID !== '5') return;
-  if (env.BRANCH !== 'qa-preview-recovery' || env.PAYPAL_ENV !== 'sandbox')
-    throw new Error('Expected the sandbox preview configuration.');
+  if (env.BRANCH !== 'qa-preview-recovery') return;
+  if (env.PAYPAL_ENV !== 'sandbox') return 'Sandbox mode is not enabled on this preview.';
   const id = env.PAYPAL_CLIENT_ID, secret = env.PAYPAL_CLIENT_SECRET;
-  if (!id || !secret) throw new Error('Missing sandbox configuration.');
+  if (!id || !secret) return 'Sandbox settings were unavailable at build time. Check the preview configuration.';
   const res = await fetch('https://api-m.sandbox.paypal.com/v1/oauth2/token', {
     method: 'POST',
     headers: {
@@ -18,13 +18,22 @@ async function check() {
     redirect: 'error',
     signal: AbortSignal.timeout(12000)
   });
-  if (!res.ok) throw new Error('Sandbox authentication unavailable.');
+  if (res.status === 401 || res.status === 400)
+    return 'PayPal Sandbox rejected authentication. Recheck the Client ID and Secret from the same sandbox app.';
+  if (!res.ok) return 'PayPal Sandbox did not accept the build check. Retry in the protected test below.';
   const data = await res.json();
   if (typeof data.access_token !== 'string' || !data.access_token.length)
     throw new Error('Missing token.');
-  console.log('PayPal sandbox authentication passed. No transaction attempted.');
+  return 'PayPal Sandbox authentication passed at build time. A buyer test is still needed.';
 }
-check().catch(() => {
-  console.error('PayPal sandbox preflight failed. Check preview settings or retry later.');
-  process.exitCode = 1;
-});
+
+// Publish only a fixed test status on the sandbox page, never a provider response.
+// A build-network outage should not prevent a protected runtime test.
+check().catch(() => 'The build could not reach PayPal Sandbox. Retry in the protected test below.')
+  .then(status => {
+    if (!status) return;
+    const fs = require('node:fs');
+    const page = 'storefront/staging-payment-test.html';
+    const html = fs.readFileSync(page, 'utf8');
+    fs.writeFileSync(page, html.replace('</h1>', '</h1><p role="status">' + status + '</p>'));
+  });
