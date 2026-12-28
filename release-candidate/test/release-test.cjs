@@ -40,7 +40,7 @@ async function setup(){
   const zip=fs.readFileSync(require('node:path').join(process.env.VAVE_PRIVATE_PACKAGE_DIR,p.slug+'.zip'));assert.equal(sha(zip),checksums[p.slug]);
   await root.query('insert into vave_qa.customer_packages(version_key,product_id,slug,archive,checksum) values($1,$2,$3,$4,$5)',['customer-20261217',id,p.slug,zip,sha(zip)]);
  }
- await root.query(read('../release.sql'));await root.query(read('../operator.sql'));
+ await root.query(read('../release.sql'));await root.query(read('../operator.sql'));await root.query(read('../partners.sql'));
 }
 async function main(){
  await setup();
@@ -58,7 +58,7 @@ async function main(){
  const event=(e)=>route(new Request(origin+'/.netlify/functions/vave-payment-webhook',{method:'POST',headers:{'paypal-auth-algo':'SHA256withRSA','paypal-cert-url':'https://api.paypal.com/v1/notifications/certs/TEST','paypal-transmission-id':'fixture','paypal-transmission-sig':'fixture','paypal-transmission-time':'fixture'},body:JSON.stringify(e)}));
  assert.equal((await post({action:'create',slug:'content-repurposer'},token())).status,409);assert.equal(authCalls,0);
  // LOCAL ONLY: enable fixture merchant, catalog + one fictional partner.
- await root.query("update vave_release.gate set new_sales=true,merchant='MERCHANT0001';update vave_release.packages set enabled=true;insert into vave_release.partners(code,payout_email,enabled) values('qa-partner','partner@example.invalid',true)");
+ await root.query("update vave_release.gate set new_sales=true,merchant='MERCHANT0001';update vave_release.packages set enabled=true;insert into vave_release.partners(subject,display_name,code,payout_email,enabled,status) values('11111111-1111-4111-8111-111111111111','QA Partner','qa-partner','partner@example.invalid',true,'approved')");
  console.log('PASS disabled release, seven checksum-pinned archives, service-role permissions and preview/live separation');
  const referral=await post({action:'referral',code:'qa-partner',consent:true});
  const ref=/vave_ref=([\w-]{43})/.exec(referral.headers.get('set-cookie'))[1];
@@ -123,6 +123,33 @@ async function main(){
  assert.equal((await event({id:'POSTPAYOUT0001',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{supplementary_data:{related_ids:{capture_id:firstCap.id}}}})).status,200);
  assert.equal((await root.query('select vave_release.operator_due($1,$2) as due',[payout.partner,payout.cutoff])).rows[0].due,String(-Number(payout.cents)));
  console.log('PASS operator-only receipt recovery, biweekly no-minimum payout ledger, duplicate prevention and negative refund adjustment (simulated only)');
+
+ 
+ const {partner}=require('../../netlify/lib/vave-release/partner.cjs');
+ const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
+ const keyA='fixture.partner.A.invalid',keyB='fixture.partner.B.invalid';
+ const pEnv={VAVE_LIVE_PARTNERS:'enabled',VAVE_LIVE_SUPABASE_URL:'https://xxtltssqvjssollekzxq.supabase.co',VAVE_LIVE_SUPABASE_KEY:'sb_secret_fixture'};
+ const transportPartner=async(url,opts)=>{
+  if(url.endsWith('/auth/v1/user')){
+   const k=opts.headers.Authorization;const sub=k==='Bearer '+keyA?A:k==='Bearer '+keyB?B:null;
+   return sub?Response.json({id:sub,email:'partner'+sub[0]+'@example.invalid',email_confirmed_at:'2026-12-28',role:'authenticated'}):Response.json({},{status:401});
+  }
+  const v=JSON.parse(opts.body);const r=await service.query('select public.vave_release_partner_rpc($1,$2,$3) as data',[v.p_subject,v.p_action,JSON.stringify(v.p_data)]);return Response.json(r.rows[0].data);
+ };
+ const pRoute=partner({env:pEnv,context:'production',transport:transportPartner});
+ const report=(k,body)=>pRoute(new Request(origin+'/.netlify/functions/vave-release-partner',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+k},body:JSON.stringify(body)}));
+ assert.equal((await report('bad-token',{action:'report'})).status,401);
+ let b=(await (await report(keyB,{action:'apply',name:'Partner B',subject:A})).json()).partner;assert.equal(b,null);
+ await root.query('update vave_release.gate set partner_applications=true');
+ b=(await (await report(keyB,{action:'apply',name:'Partner B',subject:A,email:'wrong@example.invalid'})).json()).partner;assert.deepEqual(b,{status:'pending'});
+ const a=(await (await report(keyA,{action:'report'})).json()).partner;assert.ok(a.sales.length>0);assert.equal(a.code,'qa-partner');assert.ok(!JSON.stringify(a).includes('buyer@example.invalid'));
+ const bp=(await root.query('select id,payout_email from vave_release.partners where subject=$1',[B])).rows[0];assert.equal(bp.payout_email,'partner2@example.invalid');
+ assert.equal((await root.query("select vave_release.operator_partner($1,'approve','Verified fictional partner and payout destination') as ok",[bp.id])).rows[0].ok,true);
+ b=(await (await report(keyB,{action:'report',subject:A})).json()).partner;assert.deepEqual(b.sales,[]);assert.deepEqual(b.payouts,[]);assert.notEqual(b.code,a.code);
+ await root.query("select vave_release.operator_partner($1,'suspend','Testing existing session revocation')",[bp.id]);
+ assert.deepEqual((await (await report(keyB,{action:'report'})).json()).partner,{status:'suspended'});
+ assert.equal((await root.query("select has_function_privilege('authenticated','public.vave_release_partner_rpc(uuid,text,jsonb)','execute') as allowed")).rows[0].allowed,false);
+ console.log('PASS partner applications disabled by default, verified identity binding, private reports, no cross-partner or buyer data, owner approval and revocation');
 
  assert.equal((await root.query('select count(*)::int n from public.orders')).rows[0].n,0);
 }

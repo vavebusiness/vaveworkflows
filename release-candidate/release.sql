@@ -7,6 +7,7 @@ grant usage on schema vave_release to service_role;
 create table vave_release.gate (
  singleton boolean primary key default true check(singleton),
  new_sales boolean not null default false,
+ partner_applications boolean not null default false,
  merchant text check(merchant ~ '^[A-Z0-9]{8,36}$'),
  check(not new_sales or merchant is not null)
 );
@@ -32,8 +33,11 @@ and (b.slug,p.price_cents,b.checksum) in (
  ('ai-lead-reply-assistant',3999,'5e59ed62e54c2bff01866ff8ef357a2c9e169236ffd0201d5877810eefc21062'));
 do $$begin if (select count(*) from vave_release.packages)<>7 then raise exception 'Release package set mismatch';end if;end$$;
 create table vave_release.partners(
- id uuid primary key default gen_random_uuid(), code text unique not null check(code ~ '^[a-z0-9_-]{3,64}$'),
- payout_email text not null, enabled boolean not null default false
+ id uuid primary key default gen_random_uuid(), subject uuid unique not null, display_name text not null check(length(display_name) between 2 and 80),
+ code text unique not null check(code ~ '^[a-z0-9_-]{3,64}$'),
+ payout_email text not null, enabled boolean not null default false,
+ status text not null default 'pending' check(status in ('pending','approved','suspended')),
+ check(enabled=(status='approved'))
 );
 create table vave_release.referrals(
  hash text primary key check(hash ~ '^[a-f0-9]{64}$'), partner uuid not null references vave_release.partners(id),
