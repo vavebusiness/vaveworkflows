@@ -9,7 +9,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const rpc=async(action,d={})=>(await service.query('select public.vave_release_rpc($1,$2::jsonb) as result',[action,JSON.stringify(d)])).rows[0].result;
 const origin='https://vaveworkflows.netlify.app',seller='MERCHANT0001';
 const env={VAVE_LIVE_CHECKOUT:'enabled',VAVE_DEPLOY_CONTEXT:'production',VAVE_LIVE_PAYPAL_MERCHANT:seller,VAVE_LIVE_PAYPAL_CLIENT_ID:'fixture',VAVE_LIVE_PAYPAL_CLIENT_SECRET:'fixture',VAVE_LIVE_PAYPAL_WEBHOOK_ID:'fixture',VAVE_LIVE_BREVO_KEY:'fixture',VAVE_LIVE_RECEIPT_SENDER:'store@example.invalid'};
-const orders=new Map(),captures=new Map(),emails=[];let n=100,signature='SUCCESS',mailStatus=201,authCalls=0;
+const orders=new Map(),captures=new Map(),sessions=new Map(),emails=[];let n=100,signature='SUCCESS',mailStatus=201,authCalls=0;
 async function transport(url,opts){
  const u=new URL(url),out=(d,status=200)=>Response.json(d,{status});
  if(u.origin==='https://api.brevo.com'){
@@ -40,7 +40,7 @@ async function setup(){
   const zip=fs.readFileSync(require('node:path').join(process.env.VAVE_PRIVATE_PACKAGE_DIR,p.slug+'.zip'));assert.equal(sha(zip),checksums[p.slug]);
   await root.query('insert into vave_qa.customer_packages(version_key,product_id,slug,archive,checksum) values($1,$2,$3,$4,$5)',['customer-20261217',id,p.slug,zip,sha(zip)]);
  }
- await root.query(read('../release.sql'));
+ await root.query(read('../release.sql'));await root.query(read('../operator.sql'));
 }
 async function main(){
  await setup();
@@ -65,7 +65,7 @@ async function main(){
  let last;
  for(const p of catalog){
   const s=token();const created=await (await post({action:'create',slug:p.slug,referralConsent:true},s,ref)).json();
-  assert.ok(created.id,JSON.stringify(created));const o=orders.get(created.id);
+  assert.ok(created.id,JSON.stringify(created));const o=orders.get(created.id);sessions.set(o.id,s);
   assert.equal(o.purchase_units[0].amount.value,(p.price_cents/100).toFixed(2));
   const repeat=await (await post({action:'create',slug:p.slug,referralConsent:true},s,ref)).json();assert.equal(repeat.id,created.id);
   assert.equal((await post({action:'status',id:o.id},token())).status,409);
@@ -99,6 +99,31 @@ async function main(){
  assert.equal((await event({id:'PARTIAL0001',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{supplementary_data:{related_ids:{capture_id:newCap.id}}}})).status,200);
  const link=emails.at(-1).textContent.match(/#token=([\w-]{43})/)[1];assert.equal((await dl(link)).ok,false);
  console.log('PASS signed webhook, duplicate refund, approval recovery, no-consent commission absent, partial-refund hold and ambiguous email no resend');
+ 
+ const first=[...orders.values()][0],oldOrder=(await root.query('select id from vave_release.orders where provider_order=$1',[first.id])).rows[0].id;
+ assert.equal((await root.query("select has_function_privilege('service_role','vave_release.operator_reissue(uuid,text)','execute') as yes")).rows[0].yes,false);
+ assert.equal((await root.query("select vave_release.operator_reissue($1,'Verified customer request for a replacement link') as yes",[oldOrder])).rows[0].yes,true);
+ mailStatus=201; // Reconciliation is still required; no mail is sent by the operator action itself.
+ const beforeManual=emails.length;await root.query("select vave_release.operator_approve_commission($1,'Verified sale and approved referral attribution')",[oldOrder]);
+ assert.equal(emails.length,beforeManual);
+ const retried=await (await post({action:'status',id:first.id},sessions.get(first.id))).json();assert.equal(retried.receipt,'sent');assert.equal(emails.length,beforeManual+1);
+ const replacement=emails.at(-1).textContent.match(/#token=([\w-]{43})/)[1];assert.equal(sha(Buffer.from(await (await dl(replacement)).arrayBuffer())),checksums[catalog[0].slug]);
+ assert.equal((await dl(replacement)).ok,false);
+ // Simulated earlier verified sale in disposable DB only. Manual payout ledger, no provider transfer.
+ await root.query("update vave_release.orders set verified=vave_release.operator_cutoff()-interval '1 day' where id=$1",[oldOrder]);
+ const prepared=(await root.query("select vave_release.operator_prepare('Reviewed biweekly eligible balances') as n")).rows[0].n;
+ assert.equal(prepared,1);
+ const payout=(await root.query('select id,cents,partner,cutoff from vave_release.payouts')).rows[0];
+ assert.equal(payout.cents,String(Math.round(catalog[0].price_cents*.6)));
+ assert.equal((await root.query("select vave_release.operator_prepare('Reviewed biweekly eligible balances') as n")).rows[0].n,0);
+ assert.equal((await root.query("select vave_release.operator_payout($1,'review',null,'Checked destination and current amount') as result",[payout.id])).rows[0].result,'review');
+ assert.equal((await root.query("select vave_release.operator_payout($1,'paid','TESTTX000001','Verified fictional provider transfer record') as result",[payout.id])).rows[0].result,'paid');
+ assert.equal((await root.query("select vave_release.operator_payout($1,'paid','TESTTX000001','Verified fictional provider transfer record') as result",[payout.id])).rows[0].result,'duplicate');
+ const firstCap=captures.get('CAP'+first.id);firstCap.status='REFUNDED';
+ assert.equal((await event({id:'POSTPAYOUT0001',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{supplementary_data:{related_ids:{capture_id:firstCap.id}}}})).status,200);
+ assert.equal((await root.query('select vave_release.operator_due($1,$2) as due',[payout.partner,payout.cutoff])).rows[0].due,String(-Number(payout.cents)));
+ console.log('PASS operator-only receipt recovery, biweekly no-minimum payout ledger, duplicate prevention and negative refund adjustment (simulated only)');
+
  assert.equal((await root.query('select count(*)::int n from public.orders')).rows[0].n,0);
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>Promise.all([root.end(),service.end()]));

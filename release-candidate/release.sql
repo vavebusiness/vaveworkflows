@@ -52,7 +52,7 @@ create table vave_release.orders(
 );
 create table vave_release.commissions(
  oid uuid primary key references vave_release.orders(id), partner uuid not null references vave_release.partners(id),
- cents int not null check(cents>=0), state text not null default 'held' check(state in ('held','void','review'))
+ cents int not null check(cents>=0), state text not null default 'held' check(state in ('held','approved','void','review'))
 );
 create table vave_release.events(
  event_id text primary key, oid uuid not null references vave_release.orders(id), kind text not null,
@@ -65,9 +65,10 @@ create table vave_release.jobs(
  check((state='claimed')=(lease is not null and lease_until is not null))
 );
 create table vave_release.grants(
- oid uuid primary key references vave_release.orders(id), hash text unique not null check(hash ~ '^[a-f0-9]{64}$'),
+ id uuid primary key default gen_random_uuid(), oid uuid not null references vave_release.orders(id), hash text unique not null check(hash ~ '^[a-f0-9]{64}$'),
  expires timestamptz not null, consumed timestamptz, revoked timestamptz
 );
+create unique index release_one_active_grant on vave_release.grants(oid) where consumed is null and revoked is null;
 do $$declare t text;begin
  foreach t in array array['gate','packages','partners','referrals','orders','commissions','events','jobs','grants'] loop
  execute format('alter table vave_release.%I enable row level security',t);
