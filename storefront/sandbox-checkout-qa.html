@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vave · Sandbox checkout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121018;color:#f5f1ff;font:16px/1.5 system-ui;padding:6vw 18px}main{max-width:540px;margin:auto;background:#201b2b;border:1px solid #51446a;border-radius:20px;padding:clamp(18px,5vw,36px)}small,a{color:#d4baff}h1{line-height:1.15;font-size:30px}label{display:block;margin-top:18px}button,input{font:inherit;width:100%;border-radius:10px;border:1px solid #716083;padding:12px;margin:6px 0;background:#15121d;color:inherit}button{cursor:pointer;background:#c7a7ff;color:#181024;font-weight:600}button:disabled{opacity:.5}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}a{display:block;padding:10px 0}a[hidden]{display:none}
+</style><main>
+<small>VAVE WORKFLOW STORE · PRIVATE SANDBOX</small><h1>Content Repurposer</h1>
+<p>Test total <b>$19.99</b> · Expected commission <b>$11.99</b></p>
+<p>Use a fictional PayPal buyer. This test credits a sandbox partner and sends a receipt to the store inbox. No real money changes hands.</p>
+<label>Private QA token<input id="key" type="password" autocomplete="off"></label>
+<button id="ready">Verify checkout connection</button><button id="start">Create referred test order</button>
+<a hidden id="approve" target="_blank" rel="noopener noreferrer">Approve in PayPal Sandbox ↗</a>
+<label>Sandbox order ID<input id="order" maxlength="36" autocomplete="off"></label>
+<button id="verify">Capture or recheck this order</button>
+<output aria-live="polite"></output>
+</main><script src="/sandbox-checkout-qa.js" defer></script></html>
