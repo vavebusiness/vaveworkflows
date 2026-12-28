@@ -17,7 +17,7 @@
    busy=true;button.disabled=true;
    status.textContent='Checking your download…';
    try{
-     const r=await fetch('/api/sandbox-checkout-download',{method:'POST',headers:{'Content-Type':'text/plain'},
+     const r=await fetch('/.netlify/functions/sandbox-checkout-download',{method:'POST',headers:{'Content-Type':'text/plain'},
        body:token,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
      if(!r.ok||r.headers.get('content-type')!=='application/zip')throw Error();
      const name=/^attachment; filename="([a-z0-9-]+\.zip)"$/.exec(r.headers.get('content-disposition'))?.[1];

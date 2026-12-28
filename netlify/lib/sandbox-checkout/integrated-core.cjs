@@ -90,7 +90,7 @@ function integrated({env,origin,rpc,transport=fetch}){
  }
  return async function handle(req){
   const u=new URL(req.url);if(req.method!=='POST'||u.origin!==origin||req.headers.get('Origin')!==origin||u.search)return json(403,{error:'Preview only'});
-  if(u.pathname==='/api/sandbox-checkout-download'){
+  if(u.pathname==='/.netlify/functions/sandbox-checkout-download'){
    if(req.headers.get('content-type')!=='text/plain')return json(404,{});
    try{
     const token=await req.text();must(/^[\w-]{43}$/.test(token));
@@ -100,7 +100,7 @@ function integrated({env,origin,rpc,transport=fetch}){
    }catch{return json(404,{error:'Download unavailable'})}
   }
   const supplied=req.headers.get('x-vave-qa-token')||'';
-  if(u.pathname!=='/api/sandbox-checkout-qa'||!timingSafeEqual(Buffer.from(hash(gate),'hex'),Buffer.from(hash(supplied),'hex')))return json(403,{error:'QA access denied'});
+  if(u.pathname!=='/.netlify/functions/sandbox-checkout'||!timingSafeEqual(Buffer.from(hash(gate),'hex'),Buffer.from(hash(supplied),'hex')))return json(403,{error:'QA access denied'});
   try{
    const body=await req.text();if(body.length>256)return json(400,{});
    const x=JSON.parse(body);

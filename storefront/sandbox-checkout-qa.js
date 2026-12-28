@@ -16,7 +16,7 @@ async function run(action){
  buttons.forEach(b=>b.disabled=true);
  out.textContent='Checking…';
  try{
-  const r=await fetch('/api/sandbox-checkout-qa',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','x-vave-qa-token':token},
+  const r=await fetch('/.netlify/functions/sandbox-checkout',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','x-vave-qa-token':token},
    body:JSON.stringify(action==='verify'?{action,id:order.value}:{action})});
   const data=await r.json();
   if(!r.ok){out.textContent=data.error||'Request could not be verified.';return}
