@@ -178,26 +178,28 @@ footer{border-color:#302b39;color:#a19baa}
  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+#modalCheckout[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="motion.css">
 </head>
 <body class="storefront-page">
 <header><div class="wrap"><a class="logo" href="#home" aria-label="Vave Workflows"><span class="mark">V/</span><span>VAVE <em>WORKFLOWS</em></span></a><nav><a href="#products">Products</a><a href="#how">How it works</a><a href="#affiliates">Affiliate Program</a><a href="#updates">Updates</a></nav><a class="head-link" href="contact.html">Contact <span aria-hidden="true">↗</span></a></div></header>
 <main id="home">
-<div class="wrap"><div class="hero"><div><div class="eyebrow"><span class="dot"></span> Curated Make workflows · Coming soon</div><h1>Less busywork.<br><span>More creation.</span></h1><p class="lead">Practical, thoughtfully built Make.com automation workflows for creators and small teams. Clear instructions, honest feature lists, and reusable systems you can make your own.</p><div class="buttons"><a class="button primary" href="#products">Explore workflows <span style="margin-left:14px">↗</span></a><a class="button secondary" href="#affiliates">Become an affiliate</a></div><div class="checks"><span>Built with Make.com</span><span>Human-controlled output</span><span>Clear setup documentation</span></div><p class="tiny">Preview only · Product and payments are not live on this website yet.</p></div><div class="cover" role="img" aria-label="Illustrated purple technology cover for Vave Content Repurposer"><div class="cover-orb"></div><div class="cover-inner"><div class="cover-top"><span>VAVE / WORKFLOWS</span><span class="chip">01 / FEATURED</span></div><div><div class="cover-desc">Make × AI · Content tools</div><div class="cover-title">Content<br>Repurposer.</div><p style="color:#b9bcc9;font-size:12px;margin-top:22px">From one original transcript to a full set of editable content drafts.</p></div><div class="cover-top"><span>WORKFLOW SERIES 001</span><span>↗</span></div></div></div></div></div>
+<div class="wrap"><div class="hero"><div><div class="eyebrow"><span class="dot"></span> <span id="releaseEyebrow">Curated Make workflows · Coming soon</span></div><h1>Less busywork.<br><span>More creation.</span></h1><p class="lead">Practical, thoughtfully built Make.com automation workflows for creators and small teams. Clear instructions, honest feature lists, and reusable systems you can make your own.</p><div class="buttons"><a class="button primary" href="#products">Explore workflows <span style="margin-left:14px">↗</span></a><a class="button secondary" href="#affiliates">Become an affiliate</a></div><div class="checks"><span>Built with Make.com</span><span>Human-controlled output</span><span>Clear setup documentation</span></div><p class="tiny" id="releaseNotice">Preview only · Product and payments are not live on this website yet.</p></div><div class="cover" role="img" aria-label="Illustrated purple technology cover for Vave Content Repurposer"><div class="cover-orb"></div><div class="cover-inner"><div class="cover-top"><span>VAVE / WORKFLOWS</span><span class="chip">01 / FEATURED</span></div><div><div class="cover-desc">Make × AI · Content tools</div><div class="cover-title">Content<br>Repurposer.</div><p style="color:#b9bcc9;font-size:12px;margin-top:22px">From one original transcript to a full set of editable content drafts.</p></div><div class="cover-top"><span>WORKFLOW SERIES 001</span><span>↗</span></div></div></div></div></div>
 <div class="strip"><div class="wrap"><span><strong>One source</strong> → multiple content drafts</span><span><strong>Transparent</strong> setup and limitations</span><span><strong>60%</strong> proposed affiliate commission</span><span><strong>7 workflows</strong> buyer-tested</span></div></div>
-<section id="products"><div class="wrap"><div class="sec-head"><div><div class="small-label">The collection</div><h2>Workflows worth keeping.</h2><p>Seven launch workflows have passed buyer-side import and sample execution tests. The collection is in prelaunch review; purchasing is not enabled.</p></div><div><div class="tabs" id="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="featured">Featured</button><button class="filter" data-filter="upcoming">More workflows</button></div></div></div><div class="product-grid" id="products-grid"></div></div></section>
+<section id="products"><div class="wrap"><div class="sec-head"><div><div class="small-label">The collection</div><h2>Workflows worth keeping.</h2><p id="collectionNotice">Seven launch workflows have passed reported buyer-side import and sample execution tests. The collection is in prelaunch review; purchasing is not enabled.</p></div><div><div class="tabs" id="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="featured">Featured</button><button class="filter" data-filter="upcoming">More workflows</button></div></div></div><div class="product-grid" id="products-grid"></div></div></section>
 <section id="how"><div class="wrap"><div class="small-label">Simple by design</div><h2>Build less from scratch.</h2><p class="section-text" style="margin-bottom:28px">How a finished Vave workflow is intended to work after purchase.</p><div class="step-grid"><div class="step"><div class="step-num">STEP / 01</div><h3>Download</h3><p>Each customer package includes a Make blueprint, setup guide and example inputs. Downloads will be available after launch approval.</p></div><div class="step"><div class="step-num">STEP / 02</div><h3>Connect your tools</h3><p>Import the blueprint into your Make workspace, connect your own supported apps and review any API costs.</p></div><div class="step"><div class="step-num">STEP / 03</div><h3>Review the result</h3><p>Run the workflow on your own content. Edit and approve the output before any manual publishing.</p></div></div></div></section>
 <section id="affiliates"><div class="wrap"><div class="affiliate-hero"><div><div class="small-label">For creators & educators</div><h2>Recommend a useful workflow.<br>Earn from qualified referrals.</h2><p>We are planning a selectively approved affiliate program for creators who make honest, practical content about AI and automation. No upfront fees, no promises of guaranteed earnings, and no requirement to post a positive review.</p><div class="buttons"><a class="button primary" href="contact.html?topic=affiliate">Register your interest ↗</a><a class="button secondary" href="affiliates.html">View program details</a></div><p class="note">Applications currently go to vaveworkflows@gmail.com. Affiliate enrollment and tracked links are not active in this preview.</p></div><div class="rate"><div class="big">60%</div><p>Proposed qualifying-sale commission</p><div class="affiliate-amount" style="margin:20px 0 0;padding-top:16px;font-size:14px">≈ $12 on a $19.99 sale</div><p style="font-size:10px;letter-spacing:0;line-height:1.6;text-transform:none">Before applicable fees, refunds, and program terms.</p></div></div><div class="affiliate-list"><article><div class="number">01 / APPLY</div><h3>Share your work</h3><p>Tell us where you publish and who your audience is. We're looking for relevant, helpful creators rather than follower counts alone.</p></article><article><div class="number">02 / REVIEW</div><h3>Try the real product</h3><p>Approved reviewers get access to accurate documentation and an example demonstration when the workflow is ready.</p></article><article><div class="number">03 / REFER</div><h3>Use tracked links</h3><p>Individual tracking links are planned, subject to program approval. Reviews should be honest and clearly disclose commission.</p></article></div></div></section>
 <section id="updates" style="padding-top:28px"><div class="wrap"><div class="newsletter"><div><div class="small-label">The Vave Dispatch</div><h2>Product updates without the noise.</h2><p>Launch announcements, helpful workflow tips and occasional release notes. An optional email subscription is planned; signups are not yet active in this preview.</p></div><div class="nl-box"><strong>Get notified at launch</strong><p>The subscription form will be enabled only after consent and delivery checks.</p><a class="button secondary" href="contact.html?topic=launch">Ask about the launch ↗</a><small>Not an automated subscription form yet. No subscription data is collected by this preview. When signups open, consent will be optional. Read our <a href="policies.html#privacy">Privacy Policy</a>.</small></div></div></div></section>
-<section style="padding-top:15px" id="faq"><div class="wrap"><div class="small-label">A few things worth knowing</div><h2>Clear answers.</h2><div class="faq"><details><summary>Does Content Repurposer edit or publish videos?</summary><p>No. It generates written social post drafts, video scripts, a newsletter draft and a suggested review queue from original text. It does not ingest video URLs, edit clips, schedule posts, or publish automatically.</p></details><details><summary>Do I need my own Make account?</summary><p>Yes. The intended buyer package requires a Make workspace and your own supported Gemini connection. API costs are separate. All seven launch workflows passed reported buyer-side import and sample execution tests. Results require human review.</p></details><details><summary>Is the workflow available to buy now?</summary><p>Not from this preview. The collection remains unpublished and checkout is disabled.</p></details><details><summary>How does affiliate payment work?</summary><p>The proposed commission is 60% of qualifying attributed sales, subject to eligibility, fees, refunds and final program terms. Tracking and payouts are not active.</p></details></div></div></section>
+<section style="padding-top:15px" id="faq"><div class="wrap"><div class="small-label">A few things worth knowing</div><h2>Clear answers.</h2><div class="faq"><details><summary>Does Content Repurposer edit or publish videos?</summary><p>No. It generates written social post drafts, video scripts, a newsletter draft and a suggested review queue from original text. It does not ingest video URLs, edit clips, schedule posts, or publish automatically.</p></details><details><summary>Do I need my own Make account?</summary><p>Yes. The intended buyer package requires a Make workspace and your own supported Gemini connection. API costs are separate. All seven launch workflows passed reported buyer-side import and sample execution tests. Results require human review.</p></details><details><summary>Is the workflow available to buy now?</summary><p id="availabilityFaq">Not from this preview. The collection remains unpublished and checkout is disabled.</p></details><details><summary>How does affiliate payment work?</summary><p>The proposed commission is 60% of qualifying attributed sales, subject to eligibility, fees, refunds and final program terms. Tracking and payouts are not active.</p></details></div></div></section>
 </main>
 <footer><div class="wrap"><div class="footer-grid"><div><div class="logo"><span class="mark">V/</span><span>VAVE <em>WORKFLOWS</em></span></div><p>Practical Make.com blueprints, thoughtfully documented.</p></div><div class="links"><a href="#products">Products</a><a href="affiliates.html">Affiliate Program</a><a href="contact.html">Contact</a><a href="contact.html?topic=support">Support</a><a href="policies.html#privacy">Privacy Policy</a><a href="policies.html#terms">Terms of Use</a><a href="policies.html#refunds">Refund Policy</a><a href="policies.html#affiliates">Affiliate Rules</a></div></div><div class="legal">© 2026 Vave Workflow Store</div></div></footer>
-<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="small-label" id="modalCat">Make workflow</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><h3>What it creates</h3><p id="modalOutputs"></p><h3>Requirements</h3><p id="modalRequirements"></p><h3>Important limits</h3><p id="modalLimits"></p><p id="modalStatus" class="note"></p><a class="button secondary" href="contact.html?topic=product">Ask about this workflow ↗</a></div></div>
+<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="small-label" id="modalCat">Make workflow</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><h3>What it creates</h3><p id="modalOutputs"></p><h3>Requirements</h3><p id="modalRequirements"></p><h3>Important limits</h3><p id="modalLimits"></p><p id="modalStatus" class="note"></p><a hidden id="modalCheckout" class="button primary" href="checkout.html">Buy workflow ↗</a><a class="button secondary" href="contact.html?topic=product">Ask about this workflow ↗</a></div></div>
 <script>
 const products=[
   {
     "name": "Vave Content Repurposer",
+    "slug": "content-repurposer",
     "category": "Creator workflow",
     "desc": "Turn an original transcript into social post drafts, short-video scripts, a newsletter and a seven-day editorial plan.",
     "outputs": "Source summary, 5 social posts, 3 short-form scripts, newsletter draft, 7-day review queue and QA checklist.",
@@ -208,6 +210,7 @@ const products=[
   },
   {
     "name": "Vave Carousel and Reel Kit",
+    "slug": "carousel-reel-kit",
     "category": "Creator",
     "desc": "Prepare a seven-slide carousel and matching reel script from your approved source facts.",
     "outputs": "7 slide copy and visual directions, 30–45 second reel script, 3 alternative hooks, 2 captions and review checklist.",
@@ -217,6 +220,7 @@ const products=[
   },
   {
     "name": "Vave Viral Hook Lab",
+    "slug": "viral-hook-lab",
     "category": "Creator",
     "desc": "Develop original opening hooks and short scripts from a topic, audience and goal.",
     "outputs": "30 hooks in 5 groups, top 5 picks, 3 short scripts, A/B test plan and review checklist.",
@@ -226,6 +230,7 @@ const products=[
   },
   {
     "name": "Vave AI UGC Ad Studio",
+    "slug": "ai-ugc-ad-studio",
     "category": "Creator",
     "desc": "Draft UGC-style ad concepts and shot directions using supplied product facts.",
     "outputs": "5 concepts with 3 hooks each, spoken scripts, shot directions, 3 captions, test plan and review checklist.",
@@ -235,6 +240,7 @@ const products=[
   },
   {
     "name": "Vave AI Lead Magnet Builder",
+    "slug": "ai-lead-magnet-builder",
     "category": "Business",
     "desc": "Draft a useful guide, worksheet and opt-in assets from verified source material.",
     "outputs": "6 guide sections, worksheet, checklist, glossary, FAQs, opt-in copy, 3 email drafts and designer handoff.",
@@ -244,6 +250,7 @@ const products=[
   },
   {
     "name": "Vave AI YouTube Studio",
+    "slug": "ai-youtube-studio",
     "category": "Creator",
     "desc": "Create a written publishing and promotion kit from a video transcript.",
     "outputs": "12 titles, 5 thumbnail copy ideas, description, chapter suggestions, 10 tags, pinned comment, 3 community posts and 5 teasers.",
@@ -253,6 +260,7 @@ const products=[
   },
   {
     "name": "Vave AI Lead Reply & Follow-up Assistant",
+    "slug": "ai-lead-reply-assistant",
     "category": "Business",
     "desc": "Prepare human-reviewed replies to inbound inquiries using verified business facts.",
     "outputs": "Lead summary, priority, initial reply draft, permission-aware follow-up draft, proposed CRM notes and human review checklist.",
@@ -262,10 +270,27 @@ const products=[
   }
 ];
 const grid=document.querySelector('#products-grid');
+let releaseAvailable=new Set();
+let selectedProduct=null;
+function checkoutUrl(slug){const url=new URL("checkout.html",location.href);url.searchParams.set("product",slug);const ref=new URLSearchParams(location.search).get("ref");if(ref&&/^[a-z0-9_-]{3,64}$/.test(ref))url.searchParams.set("ref",ref);return url.href;}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function render(filter='all'){grid.innerHTML=products.filter(p=>filter==='all'||(filter==='featured'?p.featured:!p.featured)).map(p=>{const n=products.indexOf(p);return `<article class="product"><div class="mini-cover"><span>VAVE / ${esc(p.category.toUpperCase())}</span><h3>${esc(p.name.replace(/^Vave /,''))}</h3></div><div class="product-content"><div class="tag">${p.featured?'FEATURED / LAUNCH COLLECTION':'LAUNCH COLLECTION'}</div><p>${esc(p.desc)}</p><div class="price-line"><span class="price">${p.price||'—'}</span><span class="status ${p.featured?'':'muted-status'}">${'Prelaunch'}</span></div><button onclick="showProduct(${n})">Explore details ↗</button></div></article>`}).join('');}
-window.showProduct=function(i){const p=products[i];if(typeof window.vaveTrackProduct==='function')window.vaveTrackProduct(p.name);document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;document.querySelector('#modalStatus').textContent='Planned one-time price: '+p.price+'. Checkout is disabled.';document.querySelector('#modal').classList.add('open');document.body.style.overflow='hidden';};
+function render(filter='all'){grid.innerHTML=products.filter(p=>filter==='all'||(filter==='featured'?p.featured:!p.featured)).map(p=>{const n=products.indexOf(p);return `<article class="product"><div class="mini-cover"><span>VAVE / ${esc(p.category.toUpperCase())}</span><h3>${esc(p.name.replace(/^Vave /,''))}</h3></div><div class="product-content"><div class="tag">${p.featured?'FEATURED / LAUNCH COLLECTION':'LAUNCH COLLECTION'}</div><p>${esc(p.desc)}</p><div class="price-line"><span class="price">${p.price||'—'}</span><span class="status ${p.featured?'':'muted-status'}">${releaseAvailable.has(p.slug)?'Available':'Prelaunch'}</span></div><button onclick="showProduct(${n})">Explore details ↗</button></div></article>`}).join('');}
+window.showProduct=function(i){const p=products[i];if(typeof window.vaveTrackProduct==='function')window.vaveTrackProduct(p.name);document.querySelector('#modalCat').textContent=p.category;document.querySelector('#modalTitle').textContent=p.name;document.querySelector('#modalDescription').textContent=p.desc;document.querySelector('#modalOutputs').textContent=p.outputs;document.querySelector('#modalRequirements').textContent=p.requirements||'Make.com account and any connected services needed after a verified product release.';document.querySelector('#modalLimits').textContent=p.limits;selectedProduct=p;updateModalCheckout(p);document.querySelector('#modal').classList.add('open');document.body.style.overflow='hidden';};
+function updateModalCheckout(p){const link=document.querySelector("#modalCheckout"),available=releaseAvailable.has(p.slug);link.hidden=!available;link.href=checkoutUrl(p.slug);document.querySelector("#modalStatus").textContent=available?"One-time price: "+p.price+" USD.":"Planned one-time price: "+p.price+". Checkout is disabled.";}
 function closeModal(){document.querySelector('#modal').classList.remove('open');document.body.style.overflow='';}document.querySelector('#closeModal').onclick=closeModal;document.querySelector('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render(btn.dataset.filter)}));render();
+(async()=>{try{
+ const res=await fetch('/.netlify/functions/vave-release-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'catalog'}),cache:'no-store',credentials:'same-origin',redirect:'error'});
+ if(!res.ok)return;
+ const data=await res.json();if(data.enabled!==true||!Array.isArray(data.products))return;
+ for(const p of products){const matches=data.products.filter(x=>x&&x.slug===p.slug&&Number.isInteger(x.cents)&&x.cents===Math.round(Number(p.price.slice(1))*100));if(matches.length===1)releaseAvailable.add(p.slug);}
+ if(!releaseAvailable.size)return;
+ document.querySelector('#releaseEyebrow').textContent='Curated Make workflows';
+ document.querySelector('#releaseNotice').textContent='Choose an available workflow to buy via secure PayPal checkout.';
+ document.querySelector('#collectionNotice').textContent='Explore the collection. Available workflows include a Make blueprint, setup guide and example inputs.';
+ document.querySelector('#availabilityFaq').textContent='Workflows marked Available can be purchased; open the product details to continue to checkout.';
+ render(document.querySelector('.filter.active')?.dataset.filter||'all');
+ if(selectedProduct)updateModalCheckout(selectedProduct);
+}catch{/* Stay in prelaunch mode if checkout is unavailable. */}})();
 </script>
 <script src="motion.js" defer></script>
 <script src="analytics.js" defer></script>
