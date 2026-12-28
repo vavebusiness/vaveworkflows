@@ -1,0 +1,104 @@
+'use strict';
+const fs=require('node:fs'),{Pool}=require('pg'),assert=require('node:assert/strict'),{createHash,randomBytes}=require('node:crypto');
+const {release}=require('../../netlify/lib/vave-release/checkout.cjs');
+const catalog=require('../catalog.json'),checksums=require('../../netlify/lib/vave-release/checksums.json');
+const sha=x=>createHash('sha256').update(x).digest('hex');const token=()=>randomBytes(32).toString('base64url');
+assert.ok(process.env.VAVE_PRIVATE_PACKAGE_DIR,'Set the private ZIP directory');assert.equal(process.env.PGHOST,'127.0.0.1');assert.match(process.env.PGDATA,/^\/tmp\/vave-qa-\w{8}\/cluster$/);
+const root=new Pool({max:1}),service=new Pool({options:'-c role=service_role -c statement_timeout=6000',max:8});
+const read=p=>fs.readFileSync(p,'utf8');
+const rpc=async(action,d={})=>(await service.query('select public.vave_release_rpc($1,$2::jsonb) as result',[action,JSON.stringify(d)])).rows[0].result;
+const origin='https://vaveworkflows.netlify.app',seller='MERCHANT0001';
+const env={VAVE_LIVE_CHECKOUT:'enabled',VAVE_DEPLOY_CONTEXT:'production',VAVE_LIVE_PAYPAL_MERCHANT:seller,VAVE_LIVE_PAYPAL_CLIENT_ID:'fixture',VAVE_LIVE_PAYPAL_CLIENT_SECRET:'fixture',VAVE_LIVE_PAYPAL_WEBHOOK_ID:'fixture',VAVE_LIVE_BREVO_KEY:'fixture',VAVE_LIVE_RECEIPT_SENDER:'store@example.invalid'};
+const orders=new Map(),captures=new Map(),emails=[];let n=100,signature='SUCCESS',mailStatus=201,authCalls=0;
+async function transport(url,opts){
+ const u=new URL(url),out=(d,status=200)=>Response.json(d,{status});
+ if(u.origin==='https://api.brevo.com'){
+  emails.push(JSON.parse(opts.body));return out({messageId:'email-'+emails.length},mailStatus);
+ }
+ assert.equal(u.origin,'https://api-m.paypal.com');
+ if(u.pathname==='/v1/oauth2/token'){authCalls++;return out({access_token:'fixture'})}
+ if(u.pathname==='/v1/notifications/verify-webhook-signature')return out({verification_status:signature});
+ if(u.pathname==='/v2/checkout/orders'){
+  const o=JSON.parse(opts.body);o.id='ORDER'+(++n);o.status='CREATED';o.purchase_units[0].payee={merchant_id:seller};
+  o.links=[{rel:'approve',href:'https://www.paypal.com/checkoutnow?token='+o.id}];orders.set(o.id,o);return out(o);
+ }
+ const a=u.pathname.split('/'),key=a[4];
+ if(a[2]==='payments')return out(captures.get(key));
+ const o=orders.get(key);if(a[5]==='capture'){
+  assert.ok(opts.headers['PayPal-Request-Id'].length<=38);
+  const u=o.purchase_units[0],c={id:'CAP'+o.id,amount:{...u.amount},final_capture:true,status:'COMPLETED'};
+  u.payments={captures:[c]};captures.set(c.id,c);o.status='COMPLETED';o.payment_source.paypal.email_address='buyer@example.invalid';
+  // Provider may complete a capture even if the network response is lost.
+  throw Error('Lost capture response');
+ }
+ return out(o);
+}
+async function setup(){
+ await root.query(read('fixture.sql'));await root.query(read('stage-files.sql'));
+ for(const p of catalog){
+  const {id}=(await root.query('insert into public.products(slug,title,price_cents) values($1,$2,$3) returning id',[p.slug,p.title,p.price_cents])).rows[0];
+  const zip=fs.readFileSync(require('node:path').join(process.env.VAVE_PRIVATE_PACKAGE_DIR,p.slug+'.zip'));assert.equal(sha(zip),checksums[p.slug]);
+  await root.query('insert into vave_qa.customer_packages(version_key,product_id,slug,archive,checksum) values($1,$2,$3,$4,$5)',['customer-20261217',id,p.slug,zip,sha(zip)]);
+ }
+ await root.query(read('../release.sql'));
+}
+async function main(){
+ await setup();
+ assert.throws(()=>release({env:{...env,VAVE_DEPLOY_CONTEXT:'deploy-preview'},origin,rpc,transport}));
+ assert.throws(()=>release({env:{...env,VAVE_LIVE_CHECKOUT:'disabled'},origin,rpc,transport}));
+ assert.throws(()=>release({env,origin:'https://other.invalid',rpc,transport}));
+ assert.equal((await rpc('catalog')).enabled,false);
+ for(const role of ['anon','authenticated']){
+  assert.equal((await root.query("select has_function_privilege($1,'public.vave_release_rpc(text,jsonb)','execute') as v",[role])).rows[0].v,false);
+ }
+ assert.equal((await root.query("select has_table_privilege('service_role','vave_release.gate','update') as v")).rows[0].v,false);
+ const route=release({env,origin,rpc,transport}),endpoint='/.netlify/functions/vave-release-checkout';
+ const post=(obj,session='',ref='')=>route(new Request(origin+endpoint,{method:'POST',headers:{Origin:origin,Cookie:'vave_checkout='+session+'; vave_ref='+ref},body:JSON.stringify(obj)}));
+ const dl=t=>route(new Request(origin+'/.netlify/functions/vave-release-download',{method:'POST',headers:{Origin:origin},body:t}));
+ const event=(e)=>route(new Request(origin+'/.netlify/functions/vave-payment-webhook',{method:'POST',headers:{'paypal-auth-algo':'SHA256withRSA','paypal-cert-url':'https://api.paypal.com/v1/notifications/certs/TEST','paypal-transmission-id':'fixture','paypal-transmission-sig':'fixture','paypal-transmission-time':'fixture'},body:JSON.stringify(e)}));
+ assert.equal((await post({action:'create',slug:'content-repurposer'},token())).status,409);assert.equal(authCalls,0);
+ // LOCAL ONLY: enable fixture merchant, catalog + one fictional partner.
+ await root.query("update vave_release.gate set new_sales=true,merchant='MERCHANT0001';update vave_release.packages set enabled=true;insert into vave_release.partners(code,payout_email,enabled) values('qa-partner','partner@example.invalid',true)");
+ console.log('PASS disabled release, seven checksum-pinned archives, service-role permissions and preview/live separation');
+ const referral=await post({action:'referral',code:'qa-partner',consent:true});
+ const ref=/vave_ref=([\w-]{43})/.exec(referral.headers.get('set-cookie'))[1];
+ let last;
+ for(const p of catalog){
+  const s=token();const created=await (await post({action:'create',slug:p.slug,referralConsent:true},s,ref)).json();
+  assert.ok(created.id,JSON.stringify(created));const o=orders.get(created.id);
+  assert.equal(o.purchase_units[0].amount.value,(p.price_cents/100).toFixed(2));
+  const repeat=await (await post({action:'create',slug:p.slug,referralConsent:true},s,ref)).json();assert.equal(repeat.id,created.id);
+  assert.equal((await post({action:'status',id:o.id},token())).status,409);
+  assert.equal((await (await post({action:'status',id:o.id},s)).json()).payment,'pending');
+  o.status='APPROVED';const u=o.purchase_units[0];u.payee.merchant_id='WRONGSELLER';assert.equal((await post({action:'status',id:o.id},s)).status,409);u.payee.merchant_id=seller;
+  const v=u.amount.value;u.amount.value='1.00';assert.equal((await post({action:'status',id:o.id},s)).status,409);u.amount.value=v;
+  const r=await (await post({action:'status',id:o.id},s)).json();assert.equal(r.payment,'paid',JSON.stringify(r));assert.equal(r.receipt,'sent');
+  const before=emails.length;await post({action:'status',id:o.id},s);assert.equal(emails.length,before);
+  assert.deepEqual(emails.at(-1).to,[{email:'buyer@example.invalid'}]);
+  const t=emails.at(-1).textContent.match(/#token=([\w-]{43})/)[1];
+  const ds=await Promise.all([dl(t),dl(t)]);assert.equal(ds.filter(x=>x.ok).length,1);
+  assert.equal(sha(Buffer.from(await ds.find(x=>x.ok).arrayBuffer())),checksums[p.slug]);
+  const {cents}= (await root.query('select c.cents from vave_release.commissions c join vave_release.orders o on o.id=c.oid where o.provider_order=$1',[o.id])).rows[0];
+  assert.equal(cents,Math.round(p.price_cents*.6));last={o,s};
+ }
+ console.log('PASS all seven checkout selections, seller/price/session validation, one receipt, affiliate 60%, exact one-use ZIPs');
+ const {o,s}=last,cap=captures.get('CAP'+o.id),e={id:'REFUND0001',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{supplementary_data:{related_ids:{capture_id:cap.id}}}};
+ cap.status='REFUNDED';signature='FAILURE';assert.equal((await event(e)).status,503);
+ assert.equal((await rpc('lookup',{order:o.id})).state,'paid');
+ signature='SUCCESS';assert.equal((await event(e)).status,200);assert.equal((await event(e)).status,200);
+ assert.equal((await rpc('lookup',{order:o.id})).state,'refunded');
+ assert.equal((await root.query('select c.state from vave_release.commissions c join vave_release.orders o on o.id=c.oid where o.provider_order=$1',[o.id])).rows[0].state,'void');
+ // Checkout without referral, approved webhook, ambiguous Brevo, refund before redemption.
+ const session=token();const newOrder=await (await post({action:'create',slug:'content-repurposer',referralConsent:false},session,ref)).json();
+ orders.get(newOrder.id).status='APPROVED';mailStatus=503;
+ const approved={id:'APPROVED0002',event_type:'CHECKOUT.ORDER.APPROVED',resource:{id:newOrder.id}};
+ assert.equal((await event(approved)).status,200);assert.equal((await rpc('status',{order:newOrder.id,session:sha(session)})).receipt,'review');
+ const before=emails.length;await event(approved);assert.equal(emails.length,before);
+ assert.equal((await root.query('select count(*)::int n from vave_release.commissions c join vave_release.orders o on o.id=c.oid where o.provider_order=$1',[newOrder.id])).rows[0].n,0);
+ const newCap=captures.get('CAP'+newOrder.id);newCap.status='PARTIALLY_REFUNDED';
+ assert.equal((await event({id:'PARTIAL0001',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{supplementary_data:{related_ids:{capture_id:newCap.id}}}})).status,200);
+ const link=emails.at(-1).textContent.match(/#token=([\w-]{43})/)[1];assert.equal((await dl(link)).ok,false);
+ console.log('PASS signed webhook, duplicate refund, approval recovery, no-consent commission absent, partial-refund hold and ambiguous email no resend');
+ assert.equal((await root.query('select count(*)::int n from public.orders')).rows[0].n,0);
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>Promise.all([root.end(),service.end()]));

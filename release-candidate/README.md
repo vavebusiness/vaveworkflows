@@ -1,0 +1,18 @@
+# Vave Workflow Store — production checkout candidate (2026-12-28)
+
+**Do not merge or enable payments.** This branch is a disabled preview, not a launch approval.
+
+Completed:
+- Netlify preview #11: one real PayPal Sandbox provider checkout for Content Repurposer at $19.99, transactional receipt accepted, the real private ZIP redeemed, $11.99 referral commission recorded, refund verified, commission voided, grant revoked. Hosted database independently confirmed the final state.
+- Six other products: real hosted archive retrieval through independent rollback-only synthetic orders, mapping, exact checksums, duplicate capture, 60% commission, one-use redemption, refund and grant revocation. No additional provider calls or emails. Seven stored files remain intact; no real orders.
+- Production candidate: separate database schema and disabled product catalog; no conversion of sandbox records, approvals or identities. Local PostgreSQL and mocked PayPal/Brevo validated all seven prices and deliveries, merchant and amount mismatches, checkout-cookie isolation, retries, duplicate events, signature rejection, refund reversal, partial refund and ambiguous receipt review, no affiliate credit without consent. A preview invocation refuses to process payment, and production build refuses without explicit approval.
+- Release SQL is **not applied to hosted Supabase**.
+
+Before real sales:
+1. Confirm final customer ZIP versions and workflow QA, and eligible production merchant, country/business verification, and the actual merchant ID. Confirm the sender domain/receipt deliverability, real buyer policies/consent, and availability of production webhooks using the merchant's legitimate account. Do not reuse sandbox credentials.
+2. Review and apply release.sql to the hosted database only with explicit approval. Confirm RLS, service-only RPC and the empty live tables. Product snapshots and new-sales switch start disabled. Establish real approved partners separately; no sandbox profiles carry over.
+3. Configure production-only secrets in hosting, never in repository or browser: VAVE_LIVE_PAYPAL_CLIENT_ID, VAVE_LIVE_PAYPAL_CLIENT_SECRET, VAVE_LIVE_PAYPAL_MERCHANT, VAVE_LIVE_PAYPAL_WEBHOOK_ID, VAVE_LIVE_BREVO_KEY, VAVE_LIVE_RECEIPT_SENDER, VAVE_LIVE_SUPABASE_URL, VAVE_LIVE_SUPABASE_KEY. VAVE_RELEASE_BUILD_APPROVED and VAVE_LIVE_CHECKOUT are additional launch switches. Do not set them until approved. Configure production event subscriptions and test the verified webhook endpoint (including delayed events, disputes and partial refunds) in an isolated authorized sandbox configuration before activation.
+4. Add per-client abuse/rate controls, operator access to receipt review/reissue and pending/cancelled order reconciliation, and an independently tested affiliate portal and payout-ledger review procedure. The production candidate holds commissions; it **never pays partners**. Partial refunds and disputes hold the order and commission for manual review. A 24-hour single-use grant is used for real buyers; no automatic resend after an ambiguous response. Downloaded files cannot be recalled from a customer's device.
+5. Connect the main site purchase buttons and release only after explicit launch approval. No existing public page is changed here. Run a supervised end-to-end live purchase only after merchant readiness and explicit authorization for the charge.
+
+The real-provider evidence covers one sandbox product; other six have hosted synthetic delivery checks and local simulated end-to-end tests. Production provider behavior and final buyer experience have not yet been tested.

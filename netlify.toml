@@ -1,3 +1,7 @@
 [build]
   publish = "storefront"
   functions = "netlify/functions"
+  command = "node vave-release-build.cjs"
+
+[build.environment]
+  NODE_VERSION = "22"
