@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vave · Owner operations</title>
+<style>
+*{box-sizing:border-box}body{background:#131119;color:#f6f4ff;font:15px/1.55 system-ui;margin:0;padding:24px}main{max-width:850px;margin:0 auto}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.15rem;margin:0 0 12px}p{color:#c6c0d2}section{background:#201c2b;border:1px solid #413950;border-radius:16px;margin:18px 0;padding:20px}label{display:block;margin:10px 0 4px;color:#d9c8ff}input,select,textarea{display:block;width:100%;padding:10px;border:1px solid #514565;border-radius:8px;background:#17131f;color:#fff;font:inherit}textarea{min-height:140px;font:13px/1.5 ui-monospace,monospace}button,a{display:inline-block;color:#161019;background:#c4a7f4;border:0;border-radius:8px;font:inherit;font-weight:650;padding:10px 15px;margin:7px 6px 0 0;cursor:pointer;text-decoration:none}button.secondary{background:#332b43;color:#f3e5ff}small{color:#c6c0d2}.notice{border-left:3px solid #c4a7f4;padding-left:12px}#feedback{min-height:1.5em}button:disabled{opacity:.5}
+</style>
+<main>
+<h1>Owner operations</h1><p class="notice">This offline console generates SQL for the project owner's existing Supabase SQL Editor. It cannot read the database, send email, transfer funds, or change launch switches. Do not share the results or enter credentials here.</p>
+<a target="_blank" rel="noopener noreferrer" href="https://supabase.com/dashboard/project/xxtltssqvjssollekzxq/sql/new">Open owner SQL Editor</a>
+<section><h2>Review records</h2>
+<button class="secondary" data-query="orders">Recent orders</button><button class="secondary" data-query="partners">Partner applications</button><button class="secondary" data-query="payouts">Payout ledger</button><button class="secondary" data-query="audit">Audit trail</button>
+<label for="provider">PayPal order reference</label><input id="provider" placeholder="Provider order ID" autocomplete="off"><button data-query="order">Look up one order</button>
+<small>Recent orders omit buyer emails. Only look up the specific buyer when handling a verified support request.</small></section>
+<section><h2>Owner actions</h2><label for="action">Action</label><select id="action"><option value="reissue">Queue replacement receipt</option><option value="commission">Approve verified commission</option><option value="approve">Approve partner</option><option value="suspend">Suspend partner</option><option value="prepare">Prepare biweekly payouts</option><option value="review">Review payout for manual transfer</option><option value="paid">Record independently verified paid payout</option><option value="failed">Record independently verified failed payout</option><option value="cancelled">Cancel prepared payout</option></select>
+<label for="uid">Record UUID (not the PayPal order reference)</label><input id="uid" autocomplete="off"><label for="reference">PayPal transfer reference (paid only)</label><input id="reference" autocomplete="off"><label for="reason">Reason (12–300 characters)</label><input id="reason" maxlength="300" autocomplete="off"><button id="generate">Generate owner action</button>
+<p><small>Verify buyer identity and delivery logs before reissue. After queuing, the buyer can recheck the original payment or the owner can resend the original signed completion event through the PayPal dashboard. Verify every destination, amount and actual transfer separately; never record a transfer as paid based on a prepared ledger entry. If a transfer is ambiguous, leave it under review.</small></p></section>
+<section><h2>SQL to review and run manually</h2><textarea id="output" readonly aria-label="Generated SQL"></textarea><button id="copy">Copy SQL</button><p role="status" id="feedback"></p></section>
+</main>
+<script>
+'use strict';
+const queries={
+ orders:"select o.id, o.provider_order, o.slug, o.state, o.cents, o.created, o.verified, j.state as receipt, c.state as commission from vave_release.orders o left join vave_release.jobs j on j.oid=o.id left join vave_release.commissions c on c.oid=o.id order by o.created desc limit 50;",
+ partners:"select id, display_name, status, code from vave_release.partners order by status, display_name limit 100;",
+ payouts:"select id, partner, cutoff, cents, state, destination, reference from vave_release.payouts order by created desc limit 100;",
+ audit:"select kind,target,reason,created from vave_release.operator_audit order by created desc limit 100;"
+};
+const lit=s=>"E'"+String(s).replace(/\\/g,"\\\\").replace(/'/g,"''")+"'";
+const uuid=s=>{if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s))throw Error('Enter a valid internal record UUID.');return lit(s)+'::uuid'};
+function makeQuery(kind,{provider='',id='',reference='',reason=''}={}){
+ if(Object.hasOwn(queries,kind))return queries[kind];
+ if(kind==='order'){if(!/^[A-Z0-9]{8,36}$/.test(provider))throw Error('Enter the verified PayPal order reference.');return "select o.id,o.provider_order,o.capture,o.slug,o.state,o.cents,o.buyer_email,o.verified,j.state as receipt,j.message_id from vave_release.orders o left join vave_release.jobs j on j.oid=o.id where o.provider_order="+lit(provider)+";"}
+ reason=reason.trim();if(reason.length<12||reason.length>300||/[\x00-\x1f\x7f]/.test(reason))throw Error('Enter a specific 12–300 character reason.');
+ const why=lit(reason),f='select vave_release.operator_';
+ if(kind==='prepare')return f+'prepare('+why+');';
+ const key=uuid(id);
+ if(kind==='reissue')return f+'reissue('+key+','+why+');';
+ if(kind==='commission')return f+'approve_commission('+key+','+why+');';
+ if(kind==='approve'||kind==='suspend')return f+'partner('+key+','+lit(kind)+','+why+');';
+ if(!['review','paid','failed','cancelled'].includes(kind))throw Error('Unknown operation.');
+ if(kind==='paid'&&!/^[A-Za-z0-9_-]{8,100}$/.test(reference))throw Error('Enter the independently verified transfer reference.');
+ return f+'payout('+key+','+lit(kind)+','+(kind==='paid'?lit(reference):'null')+','+why+');';
+}
+const $=id=>document.getElementById(id);
+function show(kind){try{$('output').value=makeQuery(kind,{provider:$('provider').value.trim(),id:$('uid').value.trim(),reference:$('reference').value.trim(),reason:$('reason').value});$('feedback').textContent='Review the query in the owner SQL Editor before running.'}catch(e){$('output').value='';$('feedback').textContent=e.message}}
+for(const b of document.querySelectorAll('[data-query]'))b.onclick=()=>show(b.dataset.query);
+$('generate').onclick=()=>show($('action').value);
+$('copy').onclick=async()=>{if(!$('output').value)return;try{await navigator.clipboard.writeText($('output').value);$('feedback').textContent='Copied.'}catch{$('output').select();$('feedback').textContent='Use Ctrl/Cmd+C to copy the selected SQL.'}};
+</script></html>

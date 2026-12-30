@@ -40,7 +40,7 @@ async function setup(){
   const zip=fs.readFileSync(require('node:path').join(process.env.VAVE_PRIVATE_PACKAGE_DIR,p.slug+'.zip'));assert.equal(sha(zip),checksums[p.slug]);
   await root.query('insert into vave_qa.customer_packages(version_key,product_id,slug,archive,checksum) values($1,$2,$3,$4,$5)',['customer-20261217',id,p.slug,zip,sha(zip)]);
  }
- await root.query(read('../release.sql'));await root.query(read('../operator.sql'));await root.query(read('../partners.sql'));
+ await root.query(read('../release.sql'));await root.query(read('../operator.sql'));await root.query(read('../partners.sql'));await root.query(read('../cancellation.sql'));
 }
 async function main(){
  await setup();
@@ -151,6 +151,29 @@ async function main(){
  assert.equal((await root.query("select has_function_privilege('authenticated','public.vave_release_partner_rpc(uuid,text,jsonb)','execute') as allowed")).rows[0].allowed,false);
  console.log('PASS partner applications disabled by default, verified identity binding, private reports, no cross-partner or buyer data, owner approval and revocation');
 
+
+ // New cancellation/recovery checks using only mocked provider facts.
+ const cancelSession=token(),cancelOrder=await (await post({action:'create',slug:'content-repurposer'},cancelSession)).json();
+ const pending=orders.get(cancelOrder.id);
+ assert.equal((await post({action:'resume',id:pending.id},token())).status,409);
+ const resumed=await (await post({action:'resume',id:pending.id},cancelSession)).json();assert.equal(resumed.id,pending.id);
+ const inspected=await (await post({action:'inspect',id:pending.id},cancelSession)).json();assert.equal(inspected.payment,'pending');assert.equal(inspected.canResume,true);
+ const sameCookie=(await post({action:'session',newOrder:true},cancelSession)).headers.get('set-cookie');assert.ok(sameCookie.includes(cancelSession));
+ pending.status='APPROVED';
+ const beforeInspect=captures.size;await post({action:'inspect',id:pending.id},cancelSession);assert.equal(captures.size,beforeInspect);
+ pending.status='VOIDED';
+ const voided=await (await post({action:'inspect',id:pending.id},cancelSession)).json();assert.equal(voided.payment,'cancelled');assert.equal(voided.canResume,false);
+ assert.equal((await post({action:'resume',id:pending.id},cancelSession)).status,409);
+ assert.equal((await post({action:'status',id:pending.id},cancelSession)).status,200);
+ assert.ok(!(await post({action:'session',newOrder:true},cancelSession)).headers.get('set-cookie').includes(cancelSession));
+ assert.equal((await root.query('select count(*)::int n from vave_release.jobs j join vave_release.orders o on o.id=j.oid where o.provider_order=$1',[pending.id])).rows[0].n,0);
+ assert.equal((await root.query('select count(*)::int n from vave_release.commissions c join vave_release.orders o on o.id=c.oid where o.provider_order=$1',[pending.id])).rows[0].n,0);
+ assert.ok((await post({action:'session',newOrder:true},session)).headers.get('set-cookie').includes(session));
+ const retry=token();await rpc('stage',{session:sha(retry),slug:'viral-hook-lab',merchant:seller});
+ assert.equal((await (await post({action:'catalog'},retry)).json()).prior.order,null);
+ const restored=await (await post({action:'create',slug:'viral-hook-lab'},retry)).json();assert.ok(restored.id);
+ assert.equal((await (await post({action:'create',slug:'viral-hook-lab'},retry)).json()).id,restored.id);
+ console.log('PASS cancel-return inspect does not capture, same-order resume, verified void closes order, no receipt/commission, review blocks new session, unattached-order recovery');
  assert.equal((await root.query('select count(*)::int n from public.orders')).rows[0].n,0);
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>Promise.all([root.end(),service.end()]));

@@ -69,14 +69,18 @@ function release({env,origin,rpc,transport=fetch}){
  async function reconcile(order,session,mayCapture,api){
   check(id(order));
   const ref=await rpc('lookup',{order,...(session?{session:hash(session)}:{})});check(ref,'Unknown order');
-  if(ref.state==='refunded'||ref.state==='review')return;
+  if(['refunded','review','cancelled'].includes(ref.state))return;
   if(!api)api=await auth();
   const path='/v2/checkout/orders/'+order;let o=await api(path),u=unit(o,ref,order);
   if(o.status==='APPROVED'&&mayCapture&&ref.state==='pending'){
    try{await api(path+'/capture',{},hash('capture:'+ref.id).slice(0,32))}catch{}
    o=await api(path);u=unit(o,ref,order);
   }
-  if(o.status!=='COMPLETED'||u.payments?.captures?.length!==1)return;
+  if(o.status==='VOIDED'&&ref.state==='pending'&&!ref.capture&&!u.payments?.captures?.length){
+   check(await rpc('cancel',{order,merchant,slug:ref.slug,cents:ref.cents})===true,'Cancellation not verified');
+   return {providerState:'VOIDED',canResume:false};
+  }
+  if(o.status!=='COMPLETED'||u.payments?.captures?.length!==1)return {providerState:o.status,canResume:ref.state==='pending'&&['CREATED','SAVED','PAYER_ACTION_REQUIRED'].includes(o.status)};
   const c=u.payments.captures[0];
   check(id(c.id)&&money(c.amount,ref.cents)&&c.final_capture===true&&(!ref.capture||ref.capture===c.id));
   const d=await api('/v2/payments/captures/'+c.id);
@@ -142,7 +146,7 @@ function release({env,origin,rpc,transport=fetch}){
    }
    if(data.action==='session'){
     const prior=token(s)?await rpc('session_state',{session:sha(s)}):null;
-    const session=token(s)&&!(data.newOrder===true&&prior&&prior.state!=='pending')?s:random();
+    const session=token(s)&&!(data.newOrder===true&&prior&&['paid','refunded','cancelled'].includes(prior.state))?s:random();
     return response(200,{ready:true},{'Set-Cookie':'vave_checkout='+session+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400'});
    }
    if(data.action==='create'&&token(s)){
@@ -150,8 +154,14 @@ function release({env,origin,rpc,transport=fetch}){
     const result=await create(session,data.slug,data.referralConsent===true?cookie(req,'vave_ref'):null);
     return response(200,result,{'Set-Cookie':'vave_checkout='+session+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400'});
    }
-   if(data.action==='status'&&token(s)&&id(data.id)){
-    await reconcile(data.id,s,true);const r=await rpc('status',{order:data.id,session:sha(s)});check(r);return response(200,r);
+   if(['status','inspect'].includes(data.action)&&token(s)&&id(data.id)){
+    const provider=await reconcile(data.id,s,data.action==='status');const r=await rpc('status',{order:data.id,session:sha(s)});check(r);return response(200,{...r,canResume:r.payment==='pending'&&provider?.canResume===true});
+   }
+   if(data.action==='resume'&&token(s)&&id(data.id)){
+    const ref=await rpc('lookup',{order:data.id,session:sha(s)});check(ref?.state==='pending');
+    const api=await auth(),o=await api('/v2/checkout/orders/'+data.id);unit(o,ref,data.id);
+    check(['CREATED','SAVED','PAYER_ACTION_REQUIRED'].includes(o.status));
+    return response(200,{id:o.id,approval:approval(o)});
    }
    return response(400,{error:'Invalid request'});
   }catch{return response(req.url.endsWith('/.netlify/functions/vave-payment-webhook')?503:409,{error:'Unable to verify. Do not repeat payment before checking the original order.'})}
