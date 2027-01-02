@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "viral-hook-lab",
+    "price_cents": 999,
+    "title": "Vave Viral Hook Lab"
+  },
+  {
+    "slug": "carousel-reel-kit",
+    "price_cents": 1499,
+    "title": "Vave Carousel and Reel Kit"
+  },
+  {
+    "slug": "content-repurposer",
+    "price_cents": 1999,
+    "title": "Vave Content Repurposer"
+  },
+  {
+    "slug": "ai-youtube-studio",
+    "price_cents": 2499,
+    "title": "Vave AI YouTube Studio"
+  },
+  {
+    "slug": "ai-lead-magnet-builder",
+    "price_cents": 2999,
+    "title": "Vave AI Lead Magnet Builder"
+  },
+  {
+    "slug": "ai-ugc-ad-studio",
+    "price_cents": 3499,
+    "title": "Vave AI UGC Ad Studio"
+  },
+  {
+    "slug": "ai-lead-reply-assistant",
+    "price_cents": 3999,
+    "title": "Vave AI Lead Reply & Follow-up Assistant"
+  }
+]
