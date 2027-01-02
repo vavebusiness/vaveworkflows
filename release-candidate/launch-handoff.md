@@ -1,16 +1,18 @@
 # Vave Workflow Store — final launch handoff
 
-Prepared 2026-12-30. Target: after owner completion and approval, approximately January 1–3, 2027. No activation or creator outreach is implied by this document.
+Updated 2027-01-02. Owner confirmed USD and reported completing Live PayPal and Netlify setup. No activation or creator outreach is implied by this document. Live credentials and provider behavior are not independently verified yet.
 
 ## Owner tasks (one session)
 
-- Complete production PayPal Business verification and set production-only Netlify values for the Live app: `VAVE_LIVE_PAYPAL_CLIENT_ID`, `VAVE_LIVE_PAYPAL_CLIENT_SECRET`, `VAVE_LIVE_PAYPAL_MERCHANT`, `VAVE_LIVE_PAYPAL_WEBHOOK_ID`. Verify the account is eligible for real payments and the registered country and business information are correct.
-- Confirm launch currency. All seven current priced packages and completed checkout QA use USD. If EUR is chosen, revise the currency and price presentation across catalog, PayPal, receipt, database snapshots and commission calculations; repeat affected tests before activating.
-- On Make, run one fictional input in each scenario: UGC Ad Studio 10005309 and Lead Reply & Follow-up Assistant 10283646. Check output quality and return both to inactive. Connection health was reported OK, but fresh execution evidence is still missing.
+- Owner reports configuring production PayPal and these production-only Netlify values for the Live app: `VAVE_LIVE_PAYPAL_CLIENT_ID`, `VAVE_LIVE_PAYPAL_CLIENT_SECRET`, `VAVE_LIVE_PAYPAL_MERCHANT`, `VAVE_LIVE_PAYPAL_WEBHOOK_ID`. Verify the account is eligible for real payments and the registered country and business information are correct.
+- USD confirmed for launch on 2027-01-02. All seven priced packages and checkout QA use USD; no currency change is required.
+- Owner confirms all seven launch candidates completed QA; previous Make connection inspection issues resolved. Do not repeat the two development-scenario checks merely because recent execution records were absent.
 - Confirm buyer-facing support, refund policy, privacy/consent, legal requirements, and affiliate conditions. Confirm receipt sending identity and payout procedure.
 - Approve public release, live checkout, affiliate applications and newsletter separately; authorize the exact live test charge before it is made.
 
 ## Deployment sequence (owner approval required)
+
+2027-01-02 recheck: seven package checksums verified, zero orders and partners, merchant unset, sales and partner gates closed. Latest preview deployment ready. The remaining launch work is live readiness verification and supervised activation, not repeated sandbox QA.
 
 1. Verify checkout candidate commit and deploy, database grants and checksums, all seven customer package versions, and Make QA evidence. Keep `new_sales=false`, `partner_applications=false` and products disabled.
 2. Verify server-only production variables already exist or securely configure them in Netlify: PayPal above plus `VAVE_LIVE_BREVO_KEY`, `VAVE_LIVE_RECEIPT_SENDER`, `VAVE_LIVE_SUPABASE_URL` and `VAVE_LIVE_SUPABASE_KEY`; for partner portal `VAVE_AUTH_PUBLISHABLE_KEY`. Never place secrets in GitHub, chat, or storefront.
