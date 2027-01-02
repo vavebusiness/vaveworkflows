@@ -1,6 +1,6 @@
 # Vave Workflow Store — production checkout candidate (2026-12-28)
 
-**Do not merge or enable payments.** This branch is a disabled preview, not a launch approval.
+**Disabled production deployment approved 2027-01-02.** Public sales, partner applications and newsletter remain OFF until supervised verification and explicit launch approval. Launch target Tuesday, 2027-01-05 (Europe/Belgrade).
 
 Completed:
 - Netlify preview #11: one real PayPal Sandbox provider checkout for Content Repurposer at $19.99, transactional receipt accepted, the real private ZIP redeemed, $11.99 referral commission recorded, refund verified, commission voided, grant revoked. Hosted database independently confirmed the final state.
@@ -9,7 +9,7 @@ Completed:
 - Operator-only receipt recovery and manual biweekly payout tracking passed local tests. A verified replacement request revokes the old grant, queues one replacement receipt, and allows one replacement download. The payout ledger reserves positive approved balances without a minimum, prevents duplicate periods and carries a negative adjustment for a later refund. No actual money transfer occurs.
 - Brevo inspection: the welcome automation is active but filters to the QA-only list, and opt-out sync is active. Real newsletter signup remains disabled. Review the consent and replace the QA-only gate only with approval.
 - Real-partner candidate: confirmed Supabase Auth identity, owner approval and suspension, consent-based referral links and protected own-only sales/payout reporting tested with fictional identities. Sign-in UI prepared; preview partner applications remain disabled. No real partner accounts created.
-- Release, operator and partner SQL applied to hosted Supabase with new sales and partner applications disabled, merchant unset, all seven private archives copied and checksum verified, zero enabled products, zero real orders, partners or payouts. Service-only access verified. All seven production-schema delivery/refund paths passed a hosted rollback-only test with simulated provider facts; no real payment or email.
+- Release, operator and partner SQL applied to hosted Supabase with new sales and partner applications disabled, merchant initially unset and now configured with owner-confirmed ID, all seven private archives copied and checksum verified, zero enabled products, zero real orders, partners or payouts. Service-only access verified. All seven production-schema delivery/refund paths passed a hosted rollback-only test with simulated provider facts; no real payment or email.
 - Storefront product details now expose the real checkout link only when the server reports an enabled catalog and exactly matching product slug and price. Mock DOM checks passed for disabled/error/mismatched/duplicate/available catalogs and referral link validation. Original design retained.
 
 - Hosted security inspection: 11/11 production tables enforce RLS; anon and authenticated have no direct table or release RPC privileges; only service_role can execute the release RPCs. Supabase security advisor reports intentional RLS-with-no-policy informational findings only. Gates off, no merchant, zero real orders and partners.

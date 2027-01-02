@@ -1,6 +1,6 @@
 # Vave Workflow Store — final launch handoff
 
-Updated 2027-01-02. Owner confirmed USD and reported completing Live PayPal and Netlify setup. No activation or creator outreach is implied by this document. Live credentials and provider behavior are not independently verified yet.
+Updated 2027-01-02. Target public launch: Tuesday, 2027-01-05 (Europe/Belgrade), after supervised production verification. Owner confirmed USD, provided merchant ID privately, reported completing Live PayPal and Netlify setup, and approved a production deployment with sales disabled and preparation of a $19.99 Content Repurposer live checkout test. No charge or public sales activation approved by this deployment decision. No activation or creator outreach is implied by this document. Live credentials and provider behavior are not independently verified yet.
 
 ## Owner tasks (one session)
 
@@ -12,12 +12,12 @@ Updated 2027-01-02. Owner confirmed USD and reported completing Live PayPal and 
 
 ## Deployment sequence (owner approval required)
 
-2027-01-02 recheck: seven package checksums verified, zero orders and partners, merchant unset, sales and partner gates closed. Latest preview deployment ready. The remaining launch work is live readiness verification and supervised activation, not repeated sandbox QA.
+2027-01-02 recheck: seven package checksums verified, zero orders and partners, merchant configured and verified against the owner-provided ID, sales and partner gates closed. Latest preview deployment ready. The remaining launch work is live readiness verification and supervised activation, not repeated sandbox QA.
 
 1. Verify checkout candidate commit and deploy, database grants and checksums, all seven customer package versions, and Make QA evidence. Keep `new_sales=false`, `partner_applications=false` and products disabled.
 2. Verify server-only production variables already exist or securely configure them in Netlify: PayPal above plus `VAVE_LIVE_BREVO_KEY`, `VAVE_LIVE_RECEIPT_SENDER`, `VAVE_LIVE_SUPABASE_URL` and `VAVE_LIVE_SUPABASE_KEY`; for partner portal `VAVE_AUTH_PUBLISHABLE_KEY`. Never place secrets in GitHub, chat, or storefront.
 3. Verify production webhook registered against `https://vaveworkflows.netlify.app/.netlify/functions/vave-payment-webhook` for CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.REFUNDED, PAYMENT.CAPTURE.REVERSED and CUSTOMER.DISPUTE.CREATED. Review provider verification results; use actual provider facts only.
-4. After explicit release approval, enable the approved build with `VAVE_RELEASE_BUILD_APPROVED=YES` and deploy the candidate. Keep database sales closed. Verify production routes and no public package or partner report access. Set checkout runtime enable only through authorized release procedure; credential values are frozen per deploy, so redeploy after setting them.
+4. After explicit disabled-deploy approval (received 2027-01-02), enable the approved build with `VAVE_RELEASE_BUILD_APPROVED=YES` and deploy the candidate. Keep database sales closed. Verify production routes and no public package or partner report access. Set checkout runtime enable only through authorized release procedure; credential values are frozen per deploy, so redeploy after setting them.
 5. Set the verified merchant in the private gate and enable **only the selected test product**, with new sales opened for an explicitly authorized supervised live purchase. Do not advertise until payment capture, receipt, ZIP download and order ledger are confirmed. If testing a refund, independently verify the refund and revocation before further rollout.
 6. On successful supervised test, enable the remaining approved packages. Check final pricing, mobile checkout, order return and support paths. Enable partner applications and one invited/approved test account only after owner approval; verify its own-only report and consent-based attribution. Newsletter welcome automation currently targets a QA list: review the actual live list, double/explicit consent and unsubscribe behavior before enabling. Newsletter and creator promotion are not required for the first sale.
 7. Announce only after the above is confirmed. Start with creators who specifically asked to be notified or review a product; no mass campaign or unapproved claims. Confirm the public URL, correct product, recipient and personal context. Never send the customer archive as a general public link.
